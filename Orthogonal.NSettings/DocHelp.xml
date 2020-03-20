@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<doc>
+  <members name="GroupParam">
+    <param name="group">
+      An object that optionally provides the name of the group in which a setting key/value pair is stored.
+      The object value is internally converted to a group name by calling its <see cref="object.ToString"/> method.
+      A <c>null</c> group value may be specified which causes the setting to be placed in an unnamed group. Named groups
+      of settings optionally provide a convenient way of managing large numbers of settings by allowing them to be grouped
+      by related functionality. Settings with the same key cannot exist in the same group, but the same
+      key may be used in different groups. The group and key effectively form a compound key.
+      Do not use multiple group names that differ only by case.
+      <b>Hint</b>: It is good coding practise to specify the group as an enumerated value or a global string constant.
+    </param>
+  </members>
+  <members name="KeyParam">
+    <param name="key">
+      An object that provides the name of the key under which a setting value is stored.
+      The object value is internally converted to a key name by calling its <see cref="object.ToString"/> method.
+      Do not use multiple key names that differ only by case.
+      <b>Hint</b>: It is good coding practise to specify the key name using the C# or Visual Basic <c>nameof</c> keyword.
+    </param>
+  </members>
+</doc>

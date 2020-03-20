@@ -1,0 +1,93 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<topic id="24225b29-3945-4997-9182-604caa4682d8" revisionNumber="1">
+  <developerConceptualDocument
+    xmlns="http://ddue.schemas.microsoft.com/authoring/2003/5"
+    xmlns:xlink="http://www.w3.org/1999/xlink">
+
+    <introduction>
+      <para>NSettings is a lightweight library for persisting application settings.</para>
+    </introduction>
+
+    <section>
+      <title>Overview</title>
+      <content>
+        <para>
+          <legacyItalic>Author's notes...</legacyItalic>
+        </para>
+        <quote>
+          Although many frameworks already exist for working with settings, most are complicated or over engineered for
+          simple usage scenarios. I reluctantly created NSettings because I needed a library that satisfied these specific needs:
+        </quote>
+        <list class="bullet">
+          <listItem>
+            <para>The public API is simple and obvious.</para>
+          </listItem>
+          <listItem>
+            <para>The dependencies and runtime footprint are as small as possible.</para>
+          </listItem>
+          <listItem>
+            <para>Settings are key/value pairs and the keys may optionally be placed in named groups.</para>
+          </listItem>
+          <listItem>
+            <para>
+              The backing storage is customisable. The standard library include two implementations, one using an XML file
+              as the backing storage, the other using the HKCU Registry hive as backing storage. The source code is available in the <externalLink>
+                <linkText>Azure DevOps Repository</linkText>
+                <linkUri>https://dev.azure.com/Orthogonal-Programming/NSettings</linkUri>
+              </externalLink>.
+            </para>
+          </listItem>
+        </list>
+        <para>
+          More comprehensive documentation and samples code is available on the
+          <externalLink>
+            <linkText>NSettings Wiki Page</linkText>
+            <linkUri>https://dev.azure.com/Orthogonal-Programming/NSettings/_wiki/wikis/NSettings.wiki/1/Home</linkUri>
+          </externalLink>.
+        </para>
+        <para>The following skeleton code shows how an incrementing number can be persisted in settings.</para>
+        <code language="c#">
+          int lastThing;
+          :
+          var settings = new RegistrySettings();
+          lastThing = settings.GetInt(null, nameof(lastThing), 1);
+          :
+          Trace.WriteLine($"Last Thing was {lastThing} (increment and save now)");
+          :
+          settings.Put(null, nameof(lastThing), ++lastThing);
+        </code>
+        <para>
+          There are many simple and convenient methods to <legacyItalic>Put</legacyItalic> and <legacyItalic>Get</legacyItalic> commonly used types using the NSettings library. Nullable types and defaults are easy to handle.
+        </para>
+        <code language="c#">
+          long n1 = settings.GetLong(null, "MyNumber", long.MaxValue);  // A default value if not found
+          int? n2 = settings.GetInt(null, "YourNumber");                // Null if not found
+        </code>
+        <para>Any properly implemented settings processor guarantees that the following types can be round-tripped as settings values.</para>
+        <list class="bullet">
+          <listItem>
+            <para>
+              All FCL numeric types, signed, unsigned and Nullable&lt;&gt;.
+            </para>
+          </listItem>
+          <listItem>
+            <para>string and string[]</para>
+          </listItem>
+          <listItem>
+            <para>byte[]</para>
+          </listItem>
+          <listItem>
+            <para>
+              Any type that has a string <codeEntityReference>T:System.ComponentModel.TypeConverter</codeEntityReference>.
+              This includes most of the frequently used FCL classes such as Guid, DateTime, TimeSpan, etc.
+              A user written class can be round-tripped if it has an associated string TypeConverter (a sample is provided in the unit test project).
+            </para>
+          </listItem>
+        </list>
+      </content>
+    </section>
+
+    <relatedTopics>
+    </relatedTopics>
+  </developerConceptualDocument>
+</topic>

@@ -1,0 +1,375 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.IO;
+using System.Linq;
+using System.Xml;
+using System.Xml.Linq;
+
+namespace Orthogonal.NSettings
+{
+	/// <summary>
+	/// A settings processor that uses a single XML document file as the backing storage.
+	/// </summary>
+	/// <remarks><para>The XML settings processor is only suitable for use when there is a moderate
+	/// number of settings which are not frequently modified. The backing file is flushed and
+	/// rewritten each time a setting is modified, so a performance bottleneck may develop
+	/// if large numbers of settings result in a large backing file, or if frequent settings
+	/// modifications cause the file to be frequently rewritten.</para>
+	/// <para>The <see cref="RegistrySettings"/> processor is more suitable when higher capacity
+	/// and performance is required.</para></remarks>
+	public class XmlFileSettings : BaseProcessor
+	{
+		XDocument doc;
+		XElement groups;
+		readonly string backingFilename;
+		const string RootElementName = "settings";
+		const string GroupsElementName = "groups";
+		const string GroupElementName = "group";
+		const string SettingElementName = "setting";
+		const string NameAttrName = "name";
+		const string DefaultGroupName = "__null__";
+
+		/// <summary>
+		/// Constructs a settings processor over a single XML document file.
+		/// </summary>
+		/// <param name="backingFilename">The name of the file to persist the settings as an XML document.</param>
+		/// <exception cref="ArgumentNullException">Thrown if <paramref name="backingFilename"/> is null.</exception>
+		public XmlFileSettings(string backingFilename)
+		{
+			this.backingFilename = backingFilename ?? throw new ArgumentNullException(nameof(backingFilename));
+			InnerLoad();
+		}
+
+		#region Core Overrides
+
+		protected override void SaveCore(string group, string key, object value)
+		{
+			XElement groupElem = FindGroup(group);
+			if (groupElem == null)
+			{
+				groupElem = MakeGroup(group);
+				groups.Add(groupElem);
+			}
+			XElement keyElem = FindKey(groupElem, key);
+			if (value == null)
+			{
+				if (keyElem != null)
+				{
+					keyElem.Remove();
+				}
+			}
+			else
+			{
+				if (keyElem == null)
+				{
+					groupElem.Add(MakeSetting(key, value));
+				}
+				else
+				{
+					keyElem.ReplaceWith(MakeSetting(key, value));
+				}
+			}
+			InnerSave();
+		}
+
+		protected override string GetCoreString(string group, string key, string fallback)
+		{
+			XElement keyElem = FindKey(group, key);
+			return keyElem == null ? fallback : (string)keyElem;
+		}
+
+		protected override string[] GetCoreStrings(string group, string key, string[] fallback)
+		{
+			XElement keyElem = FindKey(group, key);
+			if (keyElem == null) { return fallback; }
+			return keyElem.Elements().Select(e =>
+			{
+				int len = (int)e.Attribute("length");
+				if (len == -1) { return null; }
+				if (len == 0) { return string.Empty; }
+				return (string)e;
+			}).ToArray();
+		}
+
+		protected override int[] GetCoreInts(string group, string key, int[] fallback)
+		{
+			XElement keyElem = FindKey(group, key);
+			if (keyElem == null) { return fallback; }
+			return keyElem.Elements().Select(e => (int)e).ToArray();
+		}
+
+		protected override long[] GetCoreLongs(string group, string key, long[] fallback)
+		{
+			XElement keyElem = FindKey(group, key);
+			if (keyElem == null) { return fallback; }
+			return keyElem.Elements().Select(e => (long)e).ToArray();
+		}
+
+		protected override int? GetCoreInt(string group, string key, int? fallback)
+		{
+			return GetCore(group, key, fallback);
+		}
+
+		protected override bool? GetCoreBool(string group, string key, bool? fallback)
+		{
+			return GetCore(group, key, fallback);
+		}
+
+		protected override long? GetCoreLong(string group, string key, long? fallback)
+		{
+			return GetCore(group, key, fallback);
+		}
+
+		protected override decimal? GetCoreDecimal(string group, string key, decimal? fallback)
+		{
+			return GetCore(group, key, fallback);
+		}
+
+		protected override double? GetCoreDouble(string group, string key, double? fallback)
+		{
+			return GetCore(group, key, fallback);
+		}
+
+		protected override float? GetCoreFloat(string group, string key, float? fallback)
+		{
+			return GetCore(group, key, fallback);
+		}
+
+		protected override DateTime? GetCoreDateTime(string group, string key, DateTime? fallback)
+		{
+			return GetCore(group, key, fallback);
+		}
+
+		protected override Guid? GetCoreGuid(string group, string key, Guid? fallback)
+		{
+			return GetCore(group, key, fallback);
+		}
+
+		protected override byte[] GetCoreBuffer(string group, string key, byte[] fallback)
+		{
+			string s = GetCoreString(group, key, null);
+			return DecodeBufferFromBinhex(s) ?? fallback;
+		}
+
+		protected override T GetCore<T>(string group, string key, T fallback)
+		{
+			string s = GetCoreString(group, key, null);
+			return s == null ? fallback : (T)TypeDescriptor.GetConverter(typeof(T)).ConvertFromInvariantString(s);
+		}
+
+		protected override string[] ListGroupsCore()
+		{
+			var query = from e in groups.Elements()
+						let encodedName = (string)e.Attribute(NameAttrName)
+						let name = encodedName == DefaultGroupName ? null : encodedName
+						orderby name?.ToUpperInvariant()
+						select name;
+			return query.ToArray();
+		}
+
+		protected override string[] ListKeysCore(string group)
+		{
+			XElement groupElem = FindGroup(group);
+			return groupElem == null ? new string[0] : groupElem.Elements().Select(e => (string)e.Attribute(NameAttrName)).OrderBy(e => e.ToUpperInvariant()).ToArray();
+		}
+
+		protected override bool ContainsGroupCore(string group)
+		{
+			return groups.Elements().Any(e => (string)e.Attribute(NameAttrName) == group);
+		}
+
+		protected override bool ContainsKeyCore(string group, string key)
+		{
+			XElement groupElem = FindGroup(group);
+			return groupElem == null ? false : groupElem.Elements().Any(e => (string)e.Attribute(NameAttrName) == key);
+		}
+
+		protected override void DeleteAllCore()
+		{
+			groups.RemoveAll();
+			InnerSave();
+		}
+
+		protected override bool DeleteGroupCore(string group)
+		{
+			XElement groupElem = FindGroup(group);
+			if (groupElem == null)
+			{
+				return false;
+			}
+			groupElem.Remove();
+			InnerSave();
+			return true;
+		}
+
+		protected override bool DeleteKeyCore(string group, string key)
+		{
+			XElement groupElem = FindGroup(group);
+			if (groupElem == null) { return false; }
+			XElement keyElem = FindKey(groupElem, key);
+			if (keyElem == null) { return false; }
+			keyElem.Remove();
+			if (groupElem.Elements().Count() == 0)
+			{
+				groupElem.Remove();
+			}
+			InnerSave();
+			return true;
+		}
+
+		protected override IEnumerable<XElement> GetCoreExportArgumentElements()
+		{
+			return new XElement[]
+			{
+				new XElement("backingFilename", backingFilename)
+			};
+		}
+
+		/// <summary>
+		/// Since the backing storage is already an XML document, we can just return the
+		/// group elements and it will all be shaped and formatted acceptably well.
+		/// </summary>
+		protected override IEnumerable<XElement> GetCoreExportElements()
+		{
+			return from g in groups.Elements()
+						let name = (string)g.Attribute(NameAttrName)
+						orderby name?.ToUpperInvariant()
+						select g;
+		}
+
+		protected override string CanonicalGroupCore(object plainGroup)
+		{
+			return plainGroup == null ? DefaultGroupName : plainGroup.ToString();
+		}
+
+		#endregion
+
+		#region Private
+
+		static XElement MakeGroup(string name)
+		{
+			return new XElement(GroupElementName, new XAttribute(NameAttrName, name));
+		}
+
+		static XElement MakeSetting(string name, object value)
+		{
+			if (value is byte[] buffer)
+			{
+				return new XElement(SettingElementName, new XAttribute(NameAttrName, name), EncodeBufferToBinhex(buffer));
+			}
+			else if (value is string[] ss)
+			{
+				return new XElement(SettingElementName,
+					new XAttribute(NameAttrName, name),
+					new XAttribute("count", ss.Length),
+					ss.Select(s => new XElement("string", new XAttribute("length", s == null ? -1 : s.Length), s))
+				);
+			}
+			else if (value is int[] ints)
+			{
+				return new XElement(SettingElementName,
+					new XAttribute(NameAttrName, name),
+					new XAttribute("count", ints.Length),
+					ints.Select(n => new XElement("int", n))
+				);
+			}
+			else if (value is long[] longs)
+			{
+				return new XElement(SettingElementName,
+					new XAttribute(NameAttrName, name),
+					new XAttribute("count", longs.Length),
+					longs.Select(n => new XElement("long", n))
+				);
+			}
+			else if (value.GetType().IsArray)
+			{
+				throw new NotSupportedException("Put arrays of objects other than byte or string");
+			}
+			else
+			{
+				return new XElement(SettingElementName, new XAttribute(NameAttrName, name), TypeDescriptor.GetConverter(value).ConvertToInvariantString(value));
+			}
+		}
+
+		XElement FindGroup(string group)
+		{
+			return groups.Elements().FirstOrDefault(e => (string)e.Attribute(NameAttrName) == CanonicalGroupCore(group));
+		}
+
+		static XElement FindKey(XElement group, string key)
+		{
+			return group.Elements().FirstOrDefault(e => (string)e.Attribute(NameAttrName) == key);
+		}
+
+		XElement FindKey(string group, string key)
+		{
+			var groupElem = FindGroup(group);
+			if (groupElem == null) return null;
+			return FindKey(groupElem, key);
+		}
+
+		void MakeNewDoc()
+		{
+			doc = new XDocument(new XElement(RootElementName, new XAttribute("dataEncoding", "Invariant Strings"), new XElement(GroupsElementName)));
+			groups = doc.Root.Element(GroupsElementName);
+		}
+
+		void InnerLoad()
+		{
+			if (File.Exists(backingFilename))
+			{
+				try
+				{
+					doc = XDocument.Load(backingFilename);
+					groups = doc.Root.Element(GroupsElementName);
+				}
+				catch (XmlException)
+				{
+					MakeNewDoc();
+					InnerSave();
+				}
+			}
+			else
+			{
+				MakeNewDoc();
+				InnerSave();
+			}
+		}
+
+		const string EnvElementName = "environment";
+		const string EnvCountElementName = "saveCount";
+		const string EnvUtcElementName = "saveUtc";
+		const string EnvMacElementName = "machine";
+		const string EnvAsmElementName = "assembly";
+
+		void InnerSave()
+		{
+			#region -------- Maintain Environment Element --------
+			int? saveCount = null;
+			var envElem = doc.Root.Element(EnvElementName);
+			if (envElem != null)
+			{
+				saveCount = (int?)envElem.Element(EnvCountElementName);
+			}
+			var newElem = new XElement(EnvElementName,
+				new XElement(EnvCountElementName, (saveCount ?? 0) + 1),
+				new XElement(EnvUtcElementName, DateTime.UtcNow),
+				new XElement(EnvMacElementName, Environment.MachineName),
+				new XElement(EnvAsmElementName, GetType().Assembly.FullName)
+				);
+			if (envElem != null)
+			{
+				envElem.ReplaceWith(newElem);
+			}
+			else
+			{
+				doc.Root.Add(newElem);
+			}
+			#endregion
+			doc.Save(backingFilename);
+		}
+
+		#endregion
+	}
+}
