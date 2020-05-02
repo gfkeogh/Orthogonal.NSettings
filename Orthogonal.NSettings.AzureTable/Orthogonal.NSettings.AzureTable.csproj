@@ -62,17 +62,20 @@
     <Compile Include="Setting.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Orthogonal.NSettings\Orthogonal.NSettings.csproj">
-      <Project>{8bf1d9df-3360-4bca-a524-461d9b35a80a}</Project>
-      <Name>Orthogonal.NSettings</Name>
-    </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
     <None Include="nupack.bat" />
     <None Include="Orthogonal.NSettings.AzureTable.nuspec">
       <SubType>Designer</SubType>
     </None>
     <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Orthogonal.NSettings\Orthogonal.NSettings.csproj">
+      <Project>{88911190-a1a5-478b-8793-862c30124f43}</Project>
+      <Name>Orthogonal.NSettings</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="NSettings.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>

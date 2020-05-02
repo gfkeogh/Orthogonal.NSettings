@@ -73,7 +73,7 @@ namespace Orthogonal.NSettings
 			}
 			if (company == null)
 			{
-				var compattr = (AssemblyCompanyAttribute)asm.GetCustomAttributes(typeof(AssemblyCompanyAttribute), false).FirstOrDefault();
+				var compattr = asm.GetCustomAttribute<AssemblyCompanyAttribute>();
 				if (compattr == null)
 				{
 					throw new ArgumentException("The company name is not specified and a default cannot be determined from the call or entry assembly attributes");
@@ -83,7 +83,7 @@ namespace Orthogonal.NSettings
 			this.company = company;
 			if (product == null)
 			{
-				var prodattr = (AssemblyProductAttribute)asm.GetCustomAttributes(typeof(AssemblyProductAttribute), false).FirstOrDefault();
+				var prodattr = asm.GetCustomAttribute<AssemblyProductAttribute>();
 				if (prodattr == null)
 				{
 					throw new ArgumentException("The product name is not specified and a default cannot be determined from the call or entry assembly attributes");
@@ -115,7 +115,7 @@ namespace Orthogonal.NSettings
 			}
 		}
 
-		#region Core Overrides
+#region Core Overrides
 
 		protected override void SaveCore(string group, string key, object value)
 		{
@@ -458,9 +458,9 @@ namespace Orthogonal.NSettings
 			}
 		}
 
-		#endregion
+#endregion
 
-		#region Private Members
+#region Private Members
 
 		static XElement MakeExport(string key, RegistryValueKind kind, object value)
 		{
@@ -487,6 +487,6 @@ namespace Orthogonal.NSettings
 			}
 		}
 
-		#endregion
+#endregion
 	}
 }

@@ -373,7 +373,9 @@ namespace Orthogonal.NSettings
 		/// A helper method that encodes items of a string array with nulls replaced by a token placeholder string.
 		/// <i>Currently only used by the Registry processor.</i>
 		/// </summary>
+		/// <param name="value">The string array to encode.</param>
 		/// <exception cref="NotSupportedException">Thrown if any string array item equals the null replacement token.</exception>
+		/// <returns>A string string representing an encoded string array.</returns>
 		public static string[] ToSafeStringArray(string[] value)
 		{
 			if (value.Any(s => s == HackNullToken))
@@ -387,6 +389,8 @@ namespace Orthogonal.NSettings
 		/// A helper method that reverses the encoding of a string array performed by <see cref="ToSafeStringArray"/>.
 		/// <i>Currently only used by the Registry processor.</i>
 		/// </summary>
+		/// <param name="value">The string array to decode.</param>
+		/// <returns>A decoded string array.</returns>
 		public static string[] FromSafeStringArray(string[] value)
 		{
 			return value.Select(s => s == HackNullToken ? null : s).ToArray();
@@ -397,8 +401,10 @@ namespace Orthogonal.NSettings
 		/// replaced by a token placeholder string. Reverse processing is done by <see cref="MultiStringSplit(string)"/>.
 		/// <i>Currently only used by the Azure Table processor.</i>
 		/// </summary>
+		/// <param name="values">The string array to join.</param>
 		/// <exception cref="ArgumentException">Thrown if any string array contains the delimited character
 		/// or equals the null replacement token.</exception>
+		/// <returns>A single string that encodes a string array.</returns>
 		public static string MultiStringJoin(string[] values)
 		{
 			if (values == null) return null;
@@ -411,6 +417,8 @@ namespace Orthogonal.NSettings
 		/// A helper method that splits a single string into a string array. Reverse processing is done by <see cref="MultiStringJoin(string[])"/>.
 		/// <i>Currently only used by the Azure Table processor.</i>
 		/// </summary>
+		/// <param name="value">The string containing the encoded string array.</param>
+		/// <returns>A string array decoded from an encoded string string.</returns>
 		public static string[] MultiStringSplit(string value)
 		{
 			if (value == null) return null;
@@ -423,7 +431,7 @@ namespace Orthogonal.NSettings
 		{
 			if (key == null)
 			{
-				throw new ArgumentNullException("key");
+				throw new ArgumentNullException(nameof(key));
 			}
 			return CanonicalKeyCore(key);
 		}

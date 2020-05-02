@@ -30,14 +30,13 @@ namespace Orthogonal.NSettings.AzureTable
 	public class AzureTableSettings : BaseProcessor
 	{
 		const string PKName = "PartitionKey";
-		const string RKName = "RowKey";
 		const string DefaultGroupName = "__null__";
 		readonly string azureConnectString;
 		readonly string applicationName;
 		readonly string tableSlug;
-		CloudStorageAccount account;
-		CloudTableClient client;
-		CloudTable table;
+		readonly CloudStorageAccount account;
+		readonly CloudTableClient client;
+		readonly CloudTable table;
 
 		/// <summary>
 		/// Constructs a settings processor that uses an Azure Table as the backing storage.
@@ -52,8 +51,8 @@ namespace Orthogonal.NSettings.AzureTable
 		/// <paramref name="applicationName"/>.</exception>
 		public AzureTableSettings(string azureConnectString, string applicationName)
 		{
-			this.azureConnectString = azureConnectString ?? throw new ArgumentNullException("azureConnectString");
-			this.applicationName = applicationName ?? throw new ArgumentNullException("applicationName");
+			this.azureConnectString = azureConnectString ?? throw new ArgumentNullException(nameof(azureConnectString));
+			this.applicationName = applicationName ?? throw new ArgumentNullException(nameof(applicationName));
 			tableSlug = Regex.Replace(applicationName, "[^a-zA-Z0-9]", "");
 			if (!Regex.IsMatch(tableSlug, "^[a-z][a-z0-9]{2,62}", RegexOptions.IgnoreCase))
 			{
@@ -127,13 +126,13 @@ namespace Orthogonal.NSettings.AzureTable
 		protected override int[] GetCoreInts(string group, string key, int[] fallback)
 		{
 			string concat = GetCoreString(group, key, null);
-			return concat == null ? fallback : concat.Length == 0 ? new int[0] : concat.Split(",".ToCharArray()).Select(s => int.Parse(s, NumberFormatInfo.InvariantInfo)).ToArray();
+			return concat == null ? fallback : concat.Length == 0 ? Array.Empty<int>() : concat.Split(",".ToCharArray()).Select(s => int.Parse(s, NumberFormatInfo.InvariantInfo)).ToArray();
 		}
 
 		protected override long[] GetCoreLongs(string group, string key, long[] fallback)
 		{
 			string concat = GetCoreString(group, key, null);
-			return concat == null ? fallback : concat.Length == 0 ? new long[0] : concat.Split(",".ToCharArray()).Select(s => long.Parse(s, NumberFormatInfo.InvariantInfo)).ToArray();
+			return concat == null ? fallback : concat.Length == 0 ? Array.Empty<long>() : concat.Split(",".ToCharArray()).Select(s => long.Parse(s, NumberFormatInfo.InvariantInfo)).ToArray();
 		}
 
 		protected override bool? GetCoreBool(string group, string key, bool? fallback)
@@ -250,7 +249,7 @@ namespace Orthogonal.NSettings.AzureTable
 				return false;
 			}
 			op = TableOperation.Delete(row);
-			var result = table.Execute(op);
+			_ = table.Execute(op);
 			return true;
 		}
 

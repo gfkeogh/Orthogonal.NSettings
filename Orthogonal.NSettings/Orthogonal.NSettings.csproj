@@ -1,82 +1,51 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+<Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{8BF1D9DF-3360-4BCA-A524-461D9B35A80A}</ProjectGuid>
-    <OutputType>Library</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>Orthogonal.NSettings</RootNamespace>
-    <AssemblyName>Orthogonal.NSettings</AssemblyName>
-    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
-    <TargetFrameworkProfile>Client</TargetFrameworkProfile>
+    <TargetFrameworks>netstandard2.0;net45</TargetFrameworks>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <DocumentationFile>bin\Debug\Orthogonal.NSettings.XML</DocumentationFile>
-    <NoWarn>1591</NoWarn>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+    <PackageReference Include="Microsoft.Win32.Registry">
+      <Version>4.7.0</Version>
+    </PackageReference>
+  </ItemGroup>
+
   <PropertyGroup>
-    <ApplicationIcon>App.ico</ApplicationIcon>
-  </PropertyGroup>
-  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Version>3.0.0</Version>
+    <Authors>Greg Keogh</Authors>
+    <Company>Orthogonal Programming</Company>
+    <Product>NSettings</Product>
+    <Copyright>This project/application is not subject to any copyright restrictions. The author Greg Keogh &lt;gfkeogh@gmail.com&gt; has published the project in the public domain in case it may have educational value or assist the productivity of other software developers. Please send bug reports, suggestions or enhancements to the author.</Copyright>
+    <Description>A lightweight easy-to-use library for persisting settings using different backing storage implementations. This library contains implementations that can use an XML file or the Registry as the backing storage.</Description>
+    <PackageTags>orthogonal</PackageTags>
+    <PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
+    <PackageOutputPath>\\CONDOR\shared\Nuget\orthogonal</PackageOutputPath>
+    <PackageIcon>NSettings.png</PackageIcon>
+    <PackageIconUrl>https://orthoprog.blob.core.windows.net/reference/img/Nuget-NSettings48.png</PackageIconUrl>
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>..\Orthogonal.NSettings.snk</AssemblyOriginatorKeyFile>
   </PropertyGroup>
+
+  <PropertyGroup>
+    <NoWarn>1591</NoWarn>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ApplicationIcon>App.ico</ApplicationIcon>
+    <PackageProjectUrl>https://dev.azure.com/orthogonal/Orthogonal.NSettings</PackageProjectUrl>
+    <PackageReleaseNotes>Major release - The project and package now multi-target .NET 4.5 and .NET Standard 2.0 to make it more accessible from modern app frameworks that have arrived over the 15 years since this library was created. The public API of the library is unchanged.</PackageReleaseNotes>
+    <RepositoryUrl>https://dev.azure.com/orthogonal/Orthogonal.NSettings</RepositoryUrl>
+  </PropertyGroup>
+
   <ItemGroup>
-    <Reference Include="System" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Xml" />
+    <None Remove="App.ico" />
+    <None Include="NSettings.png">
+      <Pack>True</Pack>
+      <PackagePath></PackagePath>
+    </None>
   </ItemGroup>
-  <ItemGroup>
-    <Compile Include="..\SettingsAssemblyInfo.cs">
-      <Link>Properties\SettingsAssemblyInfo.cs</Link>
-    </Compile>
-    <Compile Include="BaseProcessor.cs" />
-    <Compile Include="ISettingsProcessor.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="RegistrySettings.cs" />
-    <Compile Include="XmlFileSettings.cs" />
-  </ItemGroup>
+
   <ItemGroup>
     <EmbeddedResource Include="App.ico" />
   </ItemGroup>
-  <ItemGroup>
-    <None Include="nupack.bat" />
-    <None Include="Orthogonal.NSettings.nuspec">
-      <SubType>Designer</SubType>
-    </None>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="DocHelp.xml" />
-  </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <PropertyGroup>
-    <PostBuildEvent>
-    </PostBuildEvent>
-  </PropertyGroup>
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
-       Other similar extension points exist, see Microsoft.Common.targets.
-  <Target Name="BeforeBuild">
-  </Target>
-  <Target Name="AfterBuild">
-  </Target>
-  -->
+
 </Project>

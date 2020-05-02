@@ -41,6 +41,12 @@
     <Reference Include="Newtonsoft.Json, Version=11.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.11.0.2\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
+    <Reference Include="Orthogonal.NSettings, Version=3.0.0.0, Culture=neutral, PublicKeyToken=22ee175eb272f8cb, processorArchitecture=MSIL">
+      <HintPath>..\packages\Orthogonal.NSettings.3.0.0\lib\net45\Orthogonal.NSettings.dll</HintPath>
+    </Reference>
+    <Reference Include="Orthogonal.NSettings.AzureTable, Version=3.0.0.0, Culture=neutral, PublicKeyToken=22ee175eb272f8cb, processorArchitecture=MSIL">
+      <HintPath>..\packages\Orthogonal.NSettings.AzureTable.3.0.0\lib\net462\Orthogonal.NSettings.AzureTable.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
@@ -58,16 +64,6 @@
     </Compile>
     <Compile Include="AzureTests.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\Orthogonal.NSettings.AzureTable\Orthogonal.NSettings.AzureTable.csproj">
-      <Project>{362348ff-78f3-49c4-baf3-862fdb072fa7}</Project>
-      <Name>Orthogonal.NSettings.AzureTable</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Orthogonal.NSettings\Orthogonal.NSettings.csproj">
-      <Project>{8bf1d9df-3360-4bca-a524-461d9b35a80a}</Project>
-      <Name>Orthogonal.NSettings</Name>
-    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
