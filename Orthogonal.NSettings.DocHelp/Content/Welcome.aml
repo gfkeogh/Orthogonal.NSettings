@@ -33,7 +33,7 @@
               The backing storage is customisable. The standard library include two implementations, one using an XML file
               as the backing storage, the other using the HKCU Registry hive as backing storage. The source code is available in the <externalLink>
                 <linkText>Azure DevOps Repository</linkText>
-                <linkUri>https://dev.azure.com/Orthogonal-Programming/NSettings</linkUri>
+                <linkUri>https://dev.azure.com/orthogonal/Orthogonal.NSettings</linkUri>
               </externalLink>.
             </para>
           </listItem>
@@ -42,7 +42,7 @@
           More comprehensive documentation and samples code is available on the
           <externalLink>
             <linkText>NSettings Wiki Page</linkText>
-            <linkUri>https://dev.azure.com/Orthogonal-Programming/NSettings/_wiki/wikis/NSettings.wiki/1/Home</linkUri>
+            <linkUri>https://dev.azure.com/orthogonal/Orthogonal.NSettings</linkUri>
           </externalLink>.
         </para>
         <para>The following skeleton code shows how an incrementing number can be persisted in settings.</para>

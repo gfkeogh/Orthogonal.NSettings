@@ -19,7 +19,7 @@ namespace Orthogonal.NSettings
 		/// string <see cref="System.ComponentModel.TypeConverter"/> associated with them, which includes
 		/// <see cref="Guid"/>, <see cref="DateTime"/>, <see cref="TimeSpan"/> and many other commonly used types.
 		/// A <c>null</c> value is permitted.
-		/// For more information see: <a href="https://dev.azure.com/orthogonal/NSettings/_wiki/wikis/NSettings.wiki/1/Home" target="_blank">NSettings Wiki</a></param>
+		/// For more information see: <a href="https://dev.azure.com/orthogonal/Orthogonal.NSettings" target="_blank">NSettings Wiki</a></param>
 		/// <remarks><para>Putting a value with the same <paramref name="group"/> and <paramref name="key"/> as an
 		/// existing setting will replace the setting value.</para>
 		/// <para>Putting a null value may cause the underlying setting row or object to be physically deleted
