@@ -1,13 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Orthogonal.NSettings.AzureTable;
 using Orthogonal.NSettings.Tests;
 
-namespace Orthogonal.NSettings.AzureTable.Tests
+namespace Orthogonal.NSettings.AzureTable.Tests50
 {
 	[TestClass]
 	public class AzureTests
