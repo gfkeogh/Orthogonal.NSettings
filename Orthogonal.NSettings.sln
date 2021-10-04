@@ -17,14 +17,11 @@ Project("{7CF6DF6D-3B04-46F8-A40B-537D21BCA0B4}") = "Orthogonal.NSettings.DocHel
 		{88911190-A1A5-478B-8793-862C30124F43} = {88911190-A1A5-478B-8793-862C30124F43}
 	EndProjectSection
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Orthogonal.NSettings.AzureTable", "Orthogonal.NSettings.AzureTable\Orthogonal.NSettings.AzureTable.csproj", "{362348FF-78F3-49C4-BAF3-862FDB072FA7}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Orthogonal.NSettings.AzureTable.Tests", "Orthogonal.NSettings.AzureTable.Tests\Orthogonal.NSettings.AzureTable.Tests.csproj", "{9E87D91E-6792-4A27-8C8F-6CD8581F4700}"
-	ProjectSection(ProjectDependencies) = postProject
-		{362348FF-78F3-49C4-BAF3-862FDB072FA7} = {362348FF-78F3-49C4-BAF3-862FDB072FA7}
-	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Orthogonal.NSettings", "Orthogonal.NSettings\Orthogonal.NSettings.csproj", "{88911190-A1A5-478B-8793-862C30124F43}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Orthogonal.NSettings.AzureTable", "Orthogonal.NSettings.AzureTable\Orthogonal.NSettings.AzureTable.csproj", "{9F02B910-12FA-49E2-A595-A2E11336BF2B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -39,10 +36,6 @@ Global
 		{419BE595-31CB-4FB8-B603-0A365DF9C146}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{419BE595-31CB-4FB8-B603-0A365DF9C146}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{419BE595-31CB-4FB8-B603-0A365DF9C146}.Release|Any CPU.Build.0 = Release|Any CPU
-		{362348FF-78F3-49C4-BAF3-862FDB072FA7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{362348FF-78F3-49C4-BAF3-862FDB072FA7}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{362348FF-78F3-49C4-BAF3-862FDB072FA7}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{362348FF-78F3-49C4-BAF3-862FDB072FA7}.Release|Any CPU.Build.0 = Release|Any CPU
 		{9E87D91E-6792-4A27-8C8F-6CD8581F4700}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{9E87D91E-6792-4A27-8C8F-6CD8581F4700}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9E87D91E-6792-4A27-8C8F-6CD8581F4700}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -51,15 +44,19 @@ Global
 		{88911190-A1A5-478B-8793-862C30124F43}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{88911190-A1A5-478B-8793-862C30124F43}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{88911190-A1A5-478B-8793-862C30124F43}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9F02B910-12FA-49E2-A595-A2E11336BF2B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9F02B910-12FA-49E2-A595-A2E11336BF2B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9F02B910-12FA-49E2-A595-A2E11336BF2B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9F02B910-12FA-49E2-A595-A2E11336BF2B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{CE24853E-91FF-4A0A-93DA-3E41B46315BB} = {AC1349DB-48B6-4C0B-B41A-1DB914A67A60}
-		{362348FF-78F3-49C4-BAF3-862FDB072FA7} = {68538875-1C54-44F4-BD39-33D890E54B0C}
 		{9E87D91E-6792-4A27-8C8F-6CD8581F4700} = {68538875-1C54-44F4-BD39-33D890E54B0C}
 		{88911190-A1A5-478B-8793-862C30124F43} = {AC1349DB-48B6-4C0B-B41A-1DB914A67A60}
+		{9F02B910-12FA-49E2-A595-A2E11336BF2B} = {68538875-1C54-44F4-BD39-33D890E54B0C}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {DEBDDF40-3CDD-42C2-8968-3016E42A1AA1}
