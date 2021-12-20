@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>netstandard2.0;net45</TargetFrameworks>
+    <TargetFrameworks>netstandard2.0;net471</TargetFrameworks>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
@@ -12,7 +12,7 @@
 
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <Version>3.0.0</Version>
+    <Version>3.0.1</Version>
     <Authors>Greg Keogh</Authors>
     <Company>Orthogonal Programming</Company>
     <Product>NSettings</Product>
@@ -32,7 +32,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <ApplicationIcon>App.ico</ApplicationIcon>
     <PackageProjectUrl>https://dev.azure.com/orthogonal/Orthogonal.NSettings</PackageProjectUrl>
-    <PackageReleaseNotes>Major release - The project and package now multi-target .NET 4.5 and .NET Standard 2.0 to make it more accessible from modern app frameworks that have arrived over the 15 years since this library was created. The public API of the library is unchanged.</PackageReleaseNotes>
+    <PackageReleaseNotes>Target 20 and 471. No code changes.</PackageReleaseNotes>
     <RepositoryUrl>https://dev.azure.com/orthogonal/Orthogonal.NSettings</RepositoryUrl>
   </PropertyGroup>
 
