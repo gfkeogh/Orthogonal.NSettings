@@ -13,7 +13,7 @@
     <RootNamespace>Orthogonal.NSettings.DocHelp</RootNamespace>
     <Name>Orthogonal.NSettings.DocHelp</Name>
     <!-- SHFB properties -->
-    <FrameworkVersion>.NET Framework 4.5</FrameworkVersion>
+    <FrameworkVersion>.NET Framework 4.7.2</FrameworkVersion>
     <OutputPath>K:\webs\dochelp\nsettings\</OutputPath>
     <HtmlHelpName>nsettings</HtmlHelpName>
     <Language>en-US</Language>
@@ -27,10 +27,8 @@
       <Argument Key="maxVersionParts" Value="" xmlns="" />
     </TransformComponentArguments>
     <DocumentationSources>
-      <DocumentationSource sourceFile="..\Orthogonal.NSettings.AzureTable\bin\Debug\Orthogonal.NSettings.AzureTable.dll" />
-      <DocumentationSource sourceFile="..\Orthogonal.NSettings.AzureTable\bin\Debug\Orthogonal.NSettings.AzureTable.xml" />
-      <DocumentationSource sourceFile="..\Orthogonal.NSettings\bin\Debug\net45\Orthogonal.NSettings.dll" />
-      <DocumentationSource sourceFile="..\Orthogonal.NSettings\bin\Debug\net45\Orthogonal.NSettings.xml" />
+      <DocumentationSource sourceFile="..\Orthogonal.NSettings\bin\Debug\net471\Orthogonal.NSettings.dll" />
+      <DocumentationSource sourceFile="..\Orthogonal.NSettings\bin\Debug\net471\Orthogonal.NSettings.xml" />
     </DocumentationSources>
     <BuildAssemblerVerbosity>OnlyWarningsAndErrors</BuildAssemblerVerbosity>
     <HelpFileFormat>Website</HelpFileFormat>
@@ -52,8 +50,7 @@
     <VisibleItems>ProtectedInternalAsProtected, EditorBrowsableNever, NonBrowsable</VisibleItems>
     <NamespaceSummaries>
       <NamespaceSummaryItem name="Orthogonal.NSettings" isDocumented="True">This namespace contains the core implementations of the NSettings library that use the Windows Registry and a single XML as backing storage for settings.</NamespaceSummaryItem>
-      <NamespaceSummaryItem name="Orthogonal.NSettings.AzureTable" isDocumented="True">This namespace contains an implementations of the NSettings library that uses Azure Tables as backing storage for settings.</NamespaceSummaryItem>
-    </NamespaceSummaries>
+<NamespaceSummaryItem name="Orthogonal.NSettings.AzureTable" isDocumented="False">This namespace contains an implementations of the NSettings library that uses Azure Tables as backing storage for settings.</NamespaceSummaryItem></NamespaceSummaries>
     <FooterText>A public domain library by &amp;lt%3ba href=&amp;quot%3bhttps://www.orthogonal.net.au/&amp;quot%3b target=&amp;quot%3b_blank&amp;quot%3b&amp;gt%3bOrthogonal Programming&amp;lt%3b/a&amp;gt%3b %28See: &amp;lt%3ba href=&amp;quot%3bhttps://dev.azure.com/orthogonal/Orthogonal.NSettings&amp;quot%3b&amp;gt%3bAzure DevOps Repository&amp;lt%3b/a&amp;gt%3b%29</FooterText>
     <FeedbackEMailLinkText>gfkeogh%40gmail.com</FeedbackEMailLinkText>
     <FeedbackEMailAddress>gfkeogh%40gmail.com</FeedbackEMailAddress>
