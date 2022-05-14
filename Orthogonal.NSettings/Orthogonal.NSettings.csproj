@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>netstandard2.0;net471</TargetFrameworks>
+    <TargetFrameworks>netstandard2.0;net471;net45</TargetFrameworks>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
     <PackageReference Include="Microsoft.Win32.Registry">
-      <Version>4.7.0</Version>
+      <Version>4.7.1</Version>
     </PackageReference>
   </ItemGroup>
 
@@ -22,6 +22,7 @@
     <PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
     <PackageOutputPath>\\CONDOR\shared\Nuget\orthogonal</PackageOutputPath>
     <PackageIcon>NSettings.png</PackageIcon>
+    <PackageReleaseNotes>Added target net45 which was foolishly omitted from the previous release. No code changes.</PackageReleaseNotes>
     <PackageIconUrl>https://orthoprog.blob.core.windows.net/reference/img/Nuget-NSettings48.png</PackageIconUrl>
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>..\Orthogonal.NSettings.snk</AssemblyOriginatorKeyFile>
