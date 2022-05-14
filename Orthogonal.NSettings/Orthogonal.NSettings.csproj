@@ -1,18 +1,9 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <Version>3.0.2</Version>
     <TargetFrameworks>netstandard2.0;net471;net45</TargetFrameworks>
-  </PropertyGroup>
-
-  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
-    <PackageReference Include="Microsoft.Win32.Registry">
-      <Version>4.7.1</Version>
-    </PackageReference>
-  </ItemGroup>
-
-  <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <Version>3.0.1</Version>
     <Authors>Greg Keogh</Authors>
     <Company>Orthogonal Programming</Company>
     <Product>NSettings</Product>
@@ -24,17 +15,15 @@
     <PackageIcon>NSettings.png</PackageIcon>
     <PackageReleaseNotes>Added target net45 which was foolishly omitted from the previous release. No code changes.</PackageReleaseNotes>
     <PackageIconUrl>https://orthoprog.blob.core.windows.net/reference/img/Nuget-NSettings48.png</PackageIconUrl>
+    <ApplicationIcon>App.ico</ApplicationIcon>
+    <PackageProjectUrl>https://dev.azure.com/orthogonal/Orthogonal.NSettings</PackageProjectUrl>
+    <RepositoryUrl>https://dev.azure.com/orthogonal/Orthogonal.NSettings</RepositoryUrl>
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>..\Orthogonal.NSettings.snk</AssemblyOriginatorKeyFile>
   </PropertyGroup>
-
   <PropertyGroup>
     <NoWarn>1591</NoWarn>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <ApplicationIcon>App.ico</ApplicationIcon>
-    <PackageProjectUrl>https://dev.azure.com/orthogonal/Orthogonal.NSettings</PackageProjectUrl>
-    <PackageReleaseNotes>Target 20 and 471. No code changes.</PackageReleaseNotes>
-    <RepositoryUrl>https://dev.azure.com/orthogonal/Orthogonal.NSettings</RepositoryUrl>
   </PropertyGroup>
 
   <ItemGroup>
@@ -47,6 +36,18 @@
 
   <ItemGroup>
     <EmbeddedResource Include="App.ico" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+    <PackageReference Include="Microsoft.Win32.Registry">
+      <Version>5.0.0</Version>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net471'">
+    <PackageReference Include="Microsoft.Win32.Registry">
+      <Version>5.0.0</Version>
+    </PackageReference>
   </ItemGroup>
 
 </Project>
