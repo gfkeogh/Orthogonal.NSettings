@@ -70,227 +70,122 @@ namespace Orthogonal.NSettings
 		/// Implementers can override this method to alter the name of the group in case it
 		/// needs to be reduced to some canonical form before it is used in the backing storage.
 		/// </summary>
-		protected virtual string CanonicalGroupCore(object plainGroup)
-		{
-			return plainGroup?.ToString();
-		}
+		protected virtual string CanonicalGroupCore(object plainGroup) => plainGroup?.ToString();
 
 		/// <summary>
 		/// Implementers can override this method to alter the name of the key in case it
 		/// needs to be reduced to some canonical form before it is used in the backing storage.
 		/// </summary>
-		protected virtual string CanonicalKeyCore(object plainKey)
-		{
-			return plainKey?.ToString();
-		}
+		protected virtual string CanonicalKeyCore(object plainKey) => plainKey?.ToString();
 
 		/// <summary>
 		/// Implementers can override this method if they can return a collection of XML elements
 		/// containing information about arguments used to construct the settings processor.
 		/// </summary>
-		protected virtual IEnumerable<XElement> GetCoreExportArgumentElements()
-		{
-			return null;
-		}
+		protected virtual IEnumerable<XElement> GetCoreExportArgumentElements() => null;
 
 		/// <summary>
 		/// Implementers can override this method if they support a way of exporting all settings as XML elements.
 		/// All returned elements will be added under the export root element.
 		/// </summary>
-		protected virtual IEnumerable<XElement> GetCoreExportElements()
-		{
-			return null;
-		}
+		protected virtual IEnumerable<XElement> GetCoreExportElements() => null;
 
 		#endregion
 
 		#region ISettingsProcessor Implementation (Get/Set)
 
 		/// <exclude/>
-		public void Put(object group, object key, object value)
-		{
-			SaveCore(CanonicalGroupCore(group), InspectKey(key), value);
-		}
+		public void Put(object group, object key, object value) => SaveCore(CanonicalGroupCore(group), InspectKey(key), value);
 
 		/// <exclude/>
-		public string Get(object group, object key)
-		{
-			return GetCoreString(CanonicalGroupCore(group), InspectKey(key), null);
-		}
+		public string Get(object group, object key) => GetCoreString(CanonicalGroupCore(group), InspectKey(key), null);
 
 		/// <exclude/>
-		public string Get(object group, object key, string fallback)
-		{
-			return GetCoreString(CanonicalGroupCore(group), InspectKey(key), fallback);
-		}
+		public string Get(object group, object key, string fallback) => GetCoreString(CanonicalGroupCore(group), InspectKey(key), fallback);
 
 		/// <exclude/>
-		public string[] GetStrings(object group, object key, string[] fallback)
-		{
-			return GetCoreStrings(CanonicalGroupCore(group), InspectKey(key), fallback);
-		}
+		public string[] GetStrings(object group, object key, string[] fallback) => GetCoreStrings(CanonicalGroupCore(group), InspectKey(key), fallback);
 
 		/// <exclude/>
-		public int[] GetInts(object group, object key, int[] fallback)
-		{
-			return GetCoreInts(CanonicalGroupCore(group), InspectKey(key), fallback);
-		}
+		public int[] GetInts(object group, object key, int[] fallback) => GetCoreInts(CanonicalGroupCore(group), InspectKey(key), fallback);
 
 		/// <exclude/>
-		public long[] GetLongs(object group, object key, long[] fallback)
-		{
-			return GetCoreLongs(CanonicalGroupCore(group), InspectKey(key), fallback);
-		}
+		public long[] GetLongs(object group, object key, long[] fallback) => GetCoreLongs(CanonicalGroupCore(group), InspectKey(key), fallback);
 
 		/// <exclude/>
-		public bool? GetBool(object group, object key)
-		{
-			return GetCoreBool(CanonicalGroupCore(group), InspectKey(key), null);
-		}
+		public bool? GetBool(object group, object key) => GetCoreBool(CanonicalGroupCore(group), InspectKey(key), null);
 
 		/// <exclude/>
-		public bool GetBool(object group, object key, bool fallback)
-		{
-			return GetCoreBool(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
-		}
+		public bool GetBool(object group, object key, bool fallback) => GetCoreBool(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
 
 		/// <exclude/>
-		public int? GetInt(object group, object key)
-		{
-			return GetCoreInt(CanonicalGroupCore(group), InspectKey(key), null);
-		}
+		public int? GetInt(object group, object key) => GetCoreInt(CanonicalGroupCore(group), InspectKey(key), null);
 
 		/// <exclude/>
-		public int GetInt(object group, object key, int fallback)
-		{
-			return GetCoreInt(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
-		}
+		public int GetInt(object group, object key, int fallback) => GetCoreInt(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
 
 		/// <exclude/>
-		public long? GetLong(object group, object key)
-		{
-			return GetCoreLong(CanonicalGroupCore(group), InspectKey(key), null);
-		}
+		public long? GetLong(object group, object key) => GetCoreLong(CanonicalGroupCore(group), InspectKey(key), null);
 
 		/// <exclude/>
-		public long GetLong(object group, object key, long fallback)
-		{
-			return GetCoreLong(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
-		}
+		public long GetLong(object group, object key, long fallback) => GetCoreLong(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
 
 		/// <exclude/>
-		public decimal? GetDecimal(object group, object key)
-		{
-			return GetCoreDecimal(CanonicalGroupCore(group), InspectKey(key), null);
-		}
+		public decimal? GetDecimal(object group, object key) => GetCoreDecimal(CanonicalGroupCore(group), InspectKey(key), null);
 
 		/// <exclude/>
-		public decimal GetDecimal(object group, object key, decimal fallback)
-		{
-			return GetCoreDecimal(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
-		}
+		public decimal GetDecimal(object group, object key, decimal fallback) => GetCoreDecimal(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
 
 		/// <exclude/>
-		public double? GetDouble(object group, object key)
-		{
-			return GetCoreDouble(CanonicalGroupCore(group), InspectKey(key), null);
-		}
+		public double? GetDouble(object group, object key) => GetCoreDouble(CanonicalGroupCore(group), InspectKey(key), null);
 
 		/// <exclude/>
-		public double GetDouble(object group, object key, double fallback)
-		{
-			return GetCoreDouble(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
-		}
+		public double GetDouble(object group, object key, double fallback) => GetCoreDouble(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
 
 		/// <exclude/>
-		public float? GetFloat(object group, object key)
-		{
-			return GetCoreFloat(CanonicalGroupCore(group), InspectKey(key), null);
-		}
+		public float? GetFloat(object group, object key) => GetCoreFloat(CanonicalGroupCore(group), InspectKey(key), null);
 
 		/// <exclude/>
-		public float GetFloat(object group, object key, float fallback)
-		{
-			return GetCoreFloat(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
-		}
+		public float GetFloat(object group, object key, float fallback) => GetCoreFloat(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
 
 		/// <exclude/>
-		public DateTime? GetDateTime(object group, object key)
-		{
-			return GetCoreDateTime(CanonicalGroupCore(group), InspectKey(key), null);
-		}
+		public DateTime? GetDateTime(object group, object key) => GetCoreDateTime(CanonicalGroupCore(group), InspectKey(key), null);
 
 		/// <exclude/>
-		public DateTime GetDateTime(object group, object key, DateTime fallback)
-		{
-			return GetCoreDateTime(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
-		}
+		public DateTime GetDateTime(object group, object key, DateTime fallback) => GetCoreDateTime(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
 
 		/// <exclude/>
-		public Guid? GetGuid(object group, object key)
-		{
-			return GetCoreGuid(CanonicalGroupCore(group), InspectKey(key), null);
-		}
+		public Guid? GetGuid(object group, object key) => GetCoreGuid(CanonicalGroupCore(group), InspectKey(key), null);
 
 		/// <exclude/>
-		public Guid GetGuid(object group, object key, Guid fallback)
-		{
-			return GetCoreGuid(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
-		}
+		public Guid GetGuid(object group, object key, Guid fallback) => GetCoreGuid(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
 
 		/// <exclude/>
-		public byte[] GetBuffer(object group, object key, byte[] fallback)
-		{
-			return GetCoreBuffer(CanonicalGroupCore(group), InspectKey(key), fallback);
-		}
+		public byte[] GetBuffer(object group, object key, byte[] fallback) => GetCoreBuffer(CanonicalGroupCore(group), InspectKey(key), fallback);
 
 		/// <exclude/>
-		public T Get<T>(object group, object key, T fallback)
-		{
-			return (T)GetCore<T>(CanonicalGroupCore(group), InspectKey(key), fallback);
-		}
+		public T Get<T>(object group, object key, T fallback) => (T)GetCore<T>(CanonicalGroupCore(group), InspectKey(key), fallback);
 
 		/// <exclude/>
-		public string[] ListGroups()
-		{
-			return ListGroupsCore();
-		}
+		public string[] ListGroups() => ListGroupsCore();
 
 		/// <exclude/>
-		public string[] ListKeys(object group)
-		{
-			return ListKeysCore(CanonicalGroupCore(group));
-		}
+		public string[] ListKeys(object group) => ListKeysCore(CanonicalGroupCore(group));
 
 		/// <exclude/>
-		public bool ContainsGroup(object group)
-		{
-			return ContainsGroupCore(CanonicalGroupCore(group));
-		}
+		public bool ContainsGroup(object group) => ContainsGroupCore(CanonicalGroupCore(group));
 
 		/// <exclude/>
-		public bool ContainsKey(object group, object key)
-		{
-			return ContainsKeyCore(CanonicalGroupCore(group), CanonicalKeyCore(key));
-		}
+		public bool ContainsKey(object group, object key) => ContainsKeyCore(CanonicalGroupCore(group), CanonicalKeyCore(key));
 
 		/// <exclude/>
-		public bool DeleteGroup(object group)
-		{
-			return DeleteGroupCore(CanonicalGroupCore(group));
-		}
+		public bool DeleteGroup(object group) => DeleteGroupCore(CanonicalGroupCore(group));
 
 		/// <exclude/>
-		public bool DeleteKey(object group, object key)
-		{
-			return DeleteKeyCore(CanonicalGroupCore(group), InspectKey(key));
-		}
+		public bool DeleteKey(object group, object key) => DeleteKeyCore(CanonicalGroupCore(group), InspectKey(key));
 
 		/// <exclude/>
-		public void DeleteAll()
-		{
-			DeleteAllCore();
-		}
+		public void DeleteAll() => DeleteAllCore();
 
 		/// <exclude/>
 		public XElement Export()

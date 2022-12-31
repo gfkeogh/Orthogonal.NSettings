@@ -54,10 +54,7 @@ namespace Orthogonal.NSettings
 			XElement keyElem = FindKey(groupElem, key);
 			if (value == null)
 			{
-				if (keyElem != null)
-				{
-					keyElem.Remove();
-				}
+				keyElem?.Remove();
 			}
 			else
 			{
@@ -106,45 +103,21 @@ namespace Orthogonal.NSettings
 			return keyElem.Elements().Select(e => (long)e).ToArray();
 		}
 
-		protected override int? GetCoreInt(string group, string key, int? fallback)
-		{
-			return GetCore(group, key, fallback);
-		}
+		protected override int? GetCoreInt(string group, string key, int? fallback) => GetCore(group, key, fallback);
 
-		protected override bool? GetCoreBool(string group, string key, bool? fallback)
-		{
-			return GetCore(group, key, fallback);
-		}
+		protected override bool? GetCoreBool(string group, string key, bool? fallback) => GetCore(group, key, fallback);
 
-		protected override long? GetCoreLong(string group, string key, long? fallback)
-		{
-			return GetCore(group, key, fallback);
-		}
+		protected override long? GetCoreLong(string group, string key, long? fallback) => GetCore(group, key, fallback);
 
-		protected override decimal? GetCoreDecimal(string group, string key, decimal? fallback)
-		{
-			return GetCore(group, key, fallback);
-		}
+		protected override decimal? GetCoreDecimal(string group, string key, decimal? fallback) => GetCore(group, key, fallback);
 
-		protected override double? GetCoreDouble(string group, string key, double? fallback)
-		{
-			return GetCore(group, key, fallback);
-		}
+		protected override double? GetCoreDouble(string group, string key, double? fallback) => GetCore(group, key, fallback);
 
-		protected override float? GetCoreFloat(string group, string key, float? fallback)
-		{
-			return GetCore(group, key, fallback);
-		}
+		protected override float? GetCoreFloat(string group, string key, float? fallback) => GetCore(group, key, fallback);
 
-		protected override DateTime? GetCoreDateTime(string group, string key, DateTime? fallback)
-		{
-			return GetCore(group, key, fallback);
-		}
+		protected override DateTime? GetCoreDateTime(string group, string key, DateTime? fallback) => GetCore(group, key, fallback);
 
-		protected override Guid? GetCoreGuid(string group, string key, Guid? fallback)
-		{
-			return GetCore(group, key, fallback);
-		}
+		protected override Guid? GetCoreGuid(string group, string key, Guid? fallback) => GetCore(group, key, fallback);
 
 		protected override byte[] GetCoreBuffer(string group, string key, byte[] fallback)
 		{
@@ -182,7 +155,7 @@ namespace Orthogonal.NSettings
 		protected override bool ContainsKeyCore(string group, string key)
 		{
 			XElement groupElem = FindGroup(group);
-			return groupElem == null ? false : groupElem.Elements().Any(e => (string)e.Attribute(NameAttrName) == key);
+			return groupElem != null && groupElem.Elements().Any(e => (string)e.Attribute(NameAttrName) == key);
 		}
 
 		protected override void DeleteAllCore()

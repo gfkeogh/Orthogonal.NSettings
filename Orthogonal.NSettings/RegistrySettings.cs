@@ -205,7 +205,7 @@ namespace Orthogonal.NSettings
 			{
 				if (groupKey == null) { return fallback; }
 				object raw = groupKey.GetValue(key, fallback);
-				return raw == null ? null : raw.ToString();
+				return raw?.ToString();
 			}
 		}
 
@@ -462,7 +462,7 @@ namespace Orthogonal.NSettings
 
 #region Private Members
 
-		static XElement MakeExport(string key, RegistryValueKind kind, object value)
+		static XElement MakeExport(string key, RegistryValueKind _, object value)
 		{
 			if (value is string[] ss)
 			{
