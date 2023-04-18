@@ -6,8 +6,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Orthogonal.NSettings.Tests
 {
 	[TestClass]
-    public class CombinedTests
-    {
+	public class CombinedTests
+	{
 		[TestMethod]
 		public void Full_Settings_Story()
 		{

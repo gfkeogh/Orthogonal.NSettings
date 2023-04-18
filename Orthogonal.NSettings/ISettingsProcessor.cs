@@ -6,8 +6,8 @@ namespace Orthogonal.NSettings
 	/// <summary>
 	/// This interface specifies the methods that must be implemented by any compliant settings processor.
 	/// </summary>
-    public interface ISettingsProcessor
-    {
+	public interface ISettingsProcessor
+	{
 		/// <summary>
 		/// Puts an <see cref="object"/> into the settings, uniquely identified by the <paramref name="group"/>
 		/// and <paramref name="key"/> parameters.
