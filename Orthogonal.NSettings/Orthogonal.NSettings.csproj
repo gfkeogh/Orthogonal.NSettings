@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <Version>3.0.3</Version>
-    <InformationalVersion>2022-08-03 11:28 GMT+10</InformationalVersion>
+    <InformationalVersion>2022-08-03 11:36 GMT+10</InformationalVersion>
     <TargetFrameworks>netstandard2.0;net462</TargetFrameworks>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Authors>Greg Keogh</Authors>
@@ -21,6 +21,7 @@
     <RepositoryUrl>https://dev.azure.com/orthogonal/Orthogonal.NSettings</RepositoryUrl>
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>..\Orthogonal.NSettings.snk</AssemblyOriginatorKeyFile>
+    <PackageReadmeFile>readme.md</PackageReadmeFile>
   </PropertyGroup>
   <PropertyGroup>
     <NoWarn>1591</NoWarn>
@@ -30,6 +31,10 @@
   <ItemGroup>
     <None Remove="App.ico" />
     <None Include="NSettings.png">
+      <Pack>True</Pack>
+      <PackagePath></PackagePath>
+    </None>
+    <None Include="readme.md">
       <Pack>True</Pack>
       <PackagePath></PackagePath>
     </None>
