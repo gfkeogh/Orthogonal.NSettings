@@ -1,9 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <Version>3.0.2</Version>
-    <InformationalVersion>2022-05-21 17:50 GMT+10</InformationalVersion>
-    <TargetFrameworks>netstandard2.0;net471;net45</TargetFrameworks>
+    <Version>3.0.3</Version>
+    <InformationalVersion>2022-08-03 11:28 GMT+10</InformationalVersion>
+    <TargetFrameworks>netstandard2.0;net462</TargetFrameworks>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Authors>Greg Keogh</Authors>
     <Company>Orthogonal Programming</Company>
@@ -14,7 +14,7 @@
     <PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
     <PackageOutputPath>\\CONDOR\shared\Nuget\orthogonal</PackageOutputPath>
     <PackageIcon>NSettings.png</PackageIcon>
-    <PackageReleaseNotes>Added target net45 which was foolishly omitted from the previous release. No code changes.</PackageReleaseNotes>
+    <PackageReleaseNotes>Changed the ancient target 45 up to 462 which is more compaible with standard20. No code changes.</PackageReleaseNotes>
     <PackageIconUrl>https://orthoprog.blob.core.windows.net/reference/img/Nuget-NSettings48.png</PackageIconUrl>
     <ApplicationIcon>App.ico</ApplicationIcon>
     <PackageProjectUrl>https://dev.azure.com/orthogonal/Orthogonal.NSettings</PackageProjectUrl>
