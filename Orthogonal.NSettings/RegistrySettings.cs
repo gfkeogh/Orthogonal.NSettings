@@ -73,21 +73,13 @@ namespace Orthogonal.NSettings
 			}
 			if (company == null)
 			{
-				var compattr = asm.GetCustomAttribute<AssemblyCompanyAttribute>();
-				if (compattr == null)
-				{
-					throw new ArgumentException("The company name is not specified and a default cannot be determined from the call or entry assembly attributes");
-				}
+				var compattr = asm.GetCustomAttribute<AssemblyCompanyAttribute>() ?? throw new ArgumentException("The company name is not specified and a default cannot be determined from the call or entry assembly attributes");
 				company = compattr.Company;
 			}
 			this.company = company;
 			if (product == null)
 			{
-				var prodattr = asm.GetCustomAttribute<AssemblyProductAttribute>();
-				if (prodattr == null)
-				{
-					throw new ArgumentException("The product name is not specified and a default cannot be determined from the call or entry assembly attributes");
-				}
+				var prodattr = asm.GetCustomAttribute<AssemblyProductAttribute>() ?? throw new ArgumentException("The product name is not specified and a default cannot be determined from the call or entry assembly attributes");
 				product = prodattr.Product;
 			}
 			this.product = product;
