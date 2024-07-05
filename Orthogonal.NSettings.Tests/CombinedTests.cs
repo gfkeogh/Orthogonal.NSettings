@@ -1,10 +1,25 @@
 ﻿using System;
+using System.Drawing;
 using System.Linq;
 using System.Windows;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Orthogonal.NSettings.Tests
 {
+	public enum TestEnum
+	{
+		None,
+		Hydrogen,
+		Helium,
+		Lithium,
+		Beryllium,
+		Boron,
+		Carbon,
+		Nitrogen,
+		Oxygen,
+		Fluorine
+	}
+
 	[TestClass]
 	public class CombinedTests
 	{
@@ -52,23 +67,13 @@ namespace Orthogonal.NSettings.Tests
 				Assert.IsFalse(proc.ContainsKey("A", "BB"));
 				Assert.IsFalse(proc.ContainsKey(null, "CCC"));
 
-				try
-				{
-					proc.Put(null, null, null);
-				}
-				catch (ArgumentNullException)
-				{
-					Console.WriteLine("EXPECTED: null A");
-				}
+				var nullex = Assert.ThrowsException<ArgumentNullException>(() => proc.Put(null, null, null));
+				Assert.AreEqual("Value cannot be null. (Parameter 'key')", nullex.Message);
+				Console.WriteLine($"\u2705 {nullex.Message}");
 
-				try
-				{
-					proc.Put("GroupFoo", null, "Something you'll never see");
-				}
-				catch (ArgumentNullException)
-				{
-					Console.WriteLine("EXPECTED: null B");
-				}
+				nullex = Assert.ThrowsException<ArgumentNullException>(() => proc.Put("GroupFoo", null, "Something you'll never see"));
+				Assert.AreEqual("Value cannot be null. (Parameter 'key')", nullex.Message);
+				Console.WriteLine($"\u2705 {nullex.Message}");
 
 				proc.Put("G1", "A String", "Hello World!");
 				proc.Put("G1", "Multi-Strings", new string[] { "The next is blank", "", "The next is null", null, "This is the last" });
@@ -93,7 +98,7 @@ namespace Orthogonal.NSettings.Tests
 				proc.Put("Other Group", "Buffer", buffer);
 				Guid g = Guid.NewGuid();
 				proc.Put("Other Group", "Unique", g);
-				proc.Put("Other Group", "The Rect", new Rect(1, 22, 333, 4444));
+				proc.Put("Other Group", "The Rect", new Rectangle(1, 22, 333, 4444));
 				Assert.IsTrue(proc.ContainsGroup("Other Group"));
 				keys = proc.ListKeys("Other Group");
 				Console.WriteLine("Other Group keys = #{0} {1}", keys.Length, string.Join("+", keys));
@@ -124,6 +129,13 @@ namespace Orthogonal.NSettings.Tests
 				Assert.IsTrue(proc.ContainsKey(null, "Root String"));
 				Assert.IsTrue(proc.ContainsKey(null, "Version"));
 				Assert.IsFalse(proc.ContainsKey(null, "AAAAAAA"));
+
+				// Check that an enum will roundtrip.
+
+				proc.Put("G1", "Element", TestEnum.Oxygen);
+				Assert.IsTrue(proc.ContainsKey("G1", "Element"));
+				var ox = proc.Get<TestEnum>("G1", "Element", TestEnum.None);
+				Assert.AreEqual(TestEnum.Oxygen, ox);
 
 				// Support for int[] and long[] was added in 2-0-2 on 27-Jul-2019
 
@@ -280,14 +292,14 @@ namespace Orthogonal.NSettings.Tests
 			{
 				Console.WriteLine("------------- Deletes {0} -------------", proc.ToString());
 				Assert.IsTrue(proc.DeleteKey("G1", "A String"));
-				Assert.AreEqual(5, proc.ListKeys("G1").Length);
+				Assert.AreEqual(6, proc.ListKeys("G1").Length);
 
 				Assert.IsTrue(proc.DeleteGroup("Other Group"));
 				Assert.AreEqual(4, proc.ListGroups().Length);
 
 				proc.Put("G1", "PI", null);
 				Assert.IsNull(proc.GetDouble("G1", "PI"));
-				Assert.AreEqual(4, proc.ListKeys("G1").Length);
+				Assert.AreEqual(5, proc.ListKeys("G1").Length);
 				proc.Put("Group3", "bar", null);
 				Assert.IsNull(proc.Get<CustomClass>("Group3", "bar", null));
 				Assert.AreEqual(1, proc.ListKeys("Group3").Length);
@@ -314,7 +326,7 @@ namespace Orthogonal.NSettings.Tests
 		{
 			return new ISettingsProcessor[]
 			{
-				new RegistrySettings(),
+				new RegistrySettings("Orthogonal Programming", "NSettings Testing", "8.0"),
 				new XmlFileSettings("NSettings Combined Tests.xml")
 			};
 		}
