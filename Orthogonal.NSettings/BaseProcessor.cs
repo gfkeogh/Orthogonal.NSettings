@@ -291,8 +291,13 @@ namespace Orthogonal.NSettings
 		public static DateTime? DecodeDateTime(string s)
 		{
 			if (s == null) return null;
+			// Backwards compatibility with old format test first.
+			if (DateTime.TryParse(s, DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None, out var dt)) return dt;
+			// Silently and safely parse the new format.
 			var parts = s.Split(',');
-			return new DateTime(long.Parse(parts[0]), (DateTimeKind)Enum.Parse(typeof(DateTimeKind), parts[1]));
+			if (!long.TryParse(parts.ElementAtOrDefault(0), NumberStyles.None, NumberFormatInfo.InvariantInfo, out var ticks)) return null;
+			if (!Enum.TryParse<DateTimeKind>(parts.ElementAtOrDefault(1), out var kind)) return null;
+			return new DateTime(ticks, kind);
 		}
 
 		/// <summary>
@@ -314,8 +319,13 @@ namespace Orthogonal.NSettings
 		public static DateTimeOffset? DecodeDateTimeOffset(string s)
 		{
 			if (s == null) return null;
+			// Backwards compatibility with old format test first.
+			if (DateTimeOffset.TryParse(s, DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None, out var dto)) return dto;
+			// Silently and safely parse the new format.
 			var parts = s.Split(',');
-			return new DateTimeOffset(long.Parse(parts[0]), TimeSpan.Parse(parts[1]));
+			if (!long.TryParse(parts.ElementAtOrDefault(0), NumberStyles.None, NumberFormatInfo.InvariantInfo, out var ticks)) return null;
+			if (!TimeSpan.TryParse(parts.ElementAtOrDefault(1), out var offset)) return null;
+			return new DateTimeOffset(ticks, offset);
 		}
 
 		#endregion

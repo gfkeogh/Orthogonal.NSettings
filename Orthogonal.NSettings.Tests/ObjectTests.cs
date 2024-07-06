@@ -79,10 +79,14 @@ public class ObjectTests
 			Assert.AreEqual(cc.Test1, cc2.Test1);
 			var now2 = (DateTime)proc.GetObject(null, "DateTimeNow", typeof(DateTime));
 			Assert.AreEqual(now, now2);
+			var now2z = (DateTime?)proc.GetObject(null, "DateTimeNow", typeof(DateTime?));
+			Assert.AreEqual(now, now2z);
 			var utc2 = (DateTime)proc.GetObject(null, "DateTimeUtc", typeof(DateTime));
 			Assert.AreEqual(utc, utc2);
 			var offnow2 = (DateTimeOffset)proc.GetObject(null, "OffNow", typeof(DateTimeOffset));
 			Assert.AreEqual(offnow, offnow2);
+			var offnow2z = (DateTimeOffset?)proc.GetObject(null, "OffNow", typeof(DateTimeOffset?));
+			Assert.AreEqual(offnow, offnow2z);
 			var offutc2 = (DateTimeOffset)proc.GetObject(null, "OffUtc", typeof(DateTimeOffset));
 			Assert.AreEqual(offutc, offutc2);
 		}

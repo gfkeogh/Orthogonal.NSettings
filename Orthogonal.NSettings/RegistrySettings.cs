@@ -358,8 +358,8 @@ namespace Orthogonal.NSettings
 					if (type.Equals(typeof(double))) return double.Parse(s, NumberFormatInfo.InvariantInfo);
 					if (type.Equals(typeof(float))) return float.Parse(s, NumberFormatInfo.InvariantInfo);
 					if (type.Equals(typeof(decimal))) return decimal.Parse(s, NumberFormatInfo.InvariantInfo);
-					if (type.Equals(typeof(DateTime))) return DecodeDateTime(s);
-					if (type.Equals(typeof(DateTimeOffset))) return DecodeDateTimeOffset(s);
+					if (type.Equals(typeof(DateTime)) || type.Equals(typeof(DateTime?))) return DecodeDateTime(s);
+					if (type.Equals(typeof(DateTimeOffset)) || type.Equals(typeof(DateTimeOffset?))) return DecodeDateTimeOffset(s);
 					if (type.Equals(typeof(int[]))) return s.Split(',').Select(x => int.Parse(x, NumberFormatInfo.InvariantInfo)).ToArray();
 					if (type.Equals(typeof(long[]))) return s.Split(',').Select(x => long.Parse(x, NumberFormatInfo.InvariantInfo)).ToArray();
 					var conv = TypeDescriptor.GetConverter(type);

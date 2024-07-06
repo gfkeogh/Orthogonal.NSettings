@@ -156,11 +156,11 @@ namespace Orthogonal.NSettings
 			{
 				return DecodeBufferFromBinhex(s);
 			}
-			if (type == typeof(DateTime))
+			if (type == typeof(DateTime) || type == typeof(DateTime?))
 			{
 				return DecodeDateTime(s);
 			}
-			if (type == typeof(DateTimeOffset))
+			if (type == typeof(DateTimeOffset) || type == typeof(DateTimeOffset?))
 			{
 				return DecodeDateTimeOffset(s);
 			}
