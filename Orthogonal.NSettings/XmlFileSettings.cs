@@ -115,7 +115,17 @@ namespace Orthogonal.NSettings
 
 		protected override float? GetCoreFloat(string group, string key, float? fallback) => GetCore(group, key, fallback);
 
-		protected override DateTime? GetCoreDateTime(string group, string key, DateTime? fallback) => GetCore(group, key, fallback);
+		protected override DateTime? GetCoreDateTime(string group, string key, DateTime? fallback)
+		{
+			string s = GetCoreString(group, key, null);
+			return DecodeDateTime(s) ?? fallback;
+		}
+
+		protected override DateTimeOffset? GetCoreDateTimeOffset(string group, string key, DateTimeOffset? fallback)
+		{
+			string s = GetCoreString(group, key, null);
+			return DecodeDateTimeOffset(s) ?? fallback;
+		}
 
 		protected override Guid? GetCoreGuid(string group, string key, Guid? fallback) => GetCore(group, key, fallback);
 
@@ -129,6 +139,32 @@ namespace Orthogonal.NSettings
 		{
 			string s = GetCoreString(group, key, null);
 			return s == null ? fallback : (T)TypeDescriptor.GetConverter(typeof(T)).ConvertFromInvariantString(s);
+		}
+
+		protected override object GetCoreObject(string group, string key, Type type, object fallback = null)
+		{
+			if (type.IsArray)
+			{
+				XElement keyElem = FindKey(group, key);
+				if (keyElem == null) { return fallback; }
+				if (type == typeof(int[])) return keyElem.Elements().Select(e => (int)e).ToArray();
+				if (type == typeof(long[])) return keyElem.Elements().Select(e => (long)e).ToArray();
+				if (type == typeof(string[])) return keyElem.Elements().Select(e => (string)e).ToArray();
+			}
+			string s = GetCoreString(group, key, null);
+			if (type == typeof(byte[]))
+			{
+				return DecodeBufferFromBinhex(s);
+			}
+			if (type == typeof(DateTime))
+			{
+				return DecodeDateTime(s);
+			}
+			if (type == typeof(DateTimeOffset))
+			{
+				return DecodeDateTimeOffset(s);
+			}
+			return s == null ? fallback : TypeDescriptor.GetConverter(type).ConvertFromInvariantString(s);
 		}
 
 		protected override string[] ListGroupsCore()
@@ -206,9 +242,9 @@ namespace Orthogonal.NSettings
 		protected override IEnumerable<XElement> GetCoreExportElements()
 		{
 			return from g in groups.Elements()
-						let name = (string)g.Attribute(NameAttrName)
-						orderby name?.ToUpperInvariant()
-						select g;
+				   let name = (string)g.Attribute(NameAttrName)
+				   orderby name?.ToUpperInvariant()
+				   select g;
 		}
 
 		protected override string CanonicalGroupCore(object plainGroup)
@@ -258,6 +294,14 @@ namespace Orthogonal.NSettings
 			else if (value.GetType().IsArray)
 			{
 				throw new NotSupportedException("Put arrays of objects other than byte or string");
+			}
+			else if (value is DateTime dt)
+			{
+				return new XElement(SettingElementName, new XAttribute(NameAttrName, name), EncodeDateTime(dt));
+			}
+			else if (value is DateTimeOffset dto)
+			{
+				return new XElement(SettingElementName, new XAttribute(NameAttrName, name), EncodeDateTimeOffset(dto));
 			}
 			else
 			{

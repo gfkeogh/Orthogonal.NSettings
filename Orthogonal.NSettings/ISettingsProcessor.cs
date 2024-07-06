@@ -211,6 +211,25 @@ namespace Orthogonal.NSettings
 		DateTime GetDateTime(object group, object key, DateTime fallback);
 
 		/// <summary>
+		/// Gets a nullable <c>DateTimeOffset</c> value from the settings, uniquely identified by the <paramref name="group"/>
+		/// and <paramref name="key"/> parameters.
+		/// </summary>
+		/// <include file='DocHelp.xml' path='doc/members[@name="GroupParam"]/*'/>
+		/// <include file='DocHelp.xml' path='doc/members[@name="KeyParam"]/*'/>
+		/// <returns>A nullable <c>DateTimeOffset</c> value. The return value is <c>null</c> if the setting does not exist.</returns>
+		DateTimeOffset? GetDateTimeOffset(object group, object key);
+
+		/// <summary>
+		/// Gets a <c>DateTimeOffset</c> value (or <paramref name="fallback"/> default value) from the settings, uniquely identified by the <paramref name="group"/>
+		/// and <paramref name="key"/> parameters.
+		/// </summary>
+		/// <include file='DocHelp.xml' path='doc/members[@name="GroupParam"]/*'/>
+		/// <include file='DocHelp.xml' path='doc/members[@name="KeyParam"]/*'/>
+		/// <param name="fallback">A default <c>DateTimeOffset</c> value to be returned if the setting does not exist.</param>
+		/// <returns>A <c>DateTimeOffset</c> setting value or the <paramref name="fallback"/> value if the setting does not exist.</returns>
+		DateTimeOffset GetDateTimeOffset(object group, object key, DateTimeOffset fallback);
+
+		/// <summary>
 		/// Gets a nullable <c>Guid</c> value from the settings, uniquely identified by the <paramref name="group"/>
 		/// and <paramref name="key"/> parameters.
 		/// </summary>
@@ -251,6 +270,19 @@ namespace Orthogonal.NSettings
 		/// be <c>null</c> if type <typeparamref name="T"/> is a reference type.</param>
 		/// <returns>A setting value of type <typeparamref name="T"/> or the <paramref name="fallback"/> value if the setting does not exist.</returns>
 		T Get<T>(object group, object key, T fallback);
+
+		/// <summary>
+		/// Gets an untyped object from the settings, uniquely identified by the <paramref name="group"/> and <paramref name="key"/> parameters.
+		/// This method is designed to be used when the type of the setting value is not known at compile time.
+		/// </summary>
+		/// <include file='DocHelp.xml' path='doc/members[@name="GroupParam"]/*'/>
+		/// <include file='DocHelp.xml' path='doc/members[@name="KeyParam"]/*'/>
+		/// <param name="type">The type of setting to be returned.</param>
+		/// <param name="fallback">A default value to be returned if the setting does not exist. The value may be <c>null</c> if <paramref name="type"/> is a reference type.</param>
+		/// <returns>A setting value of type <paramref name="type"/> if the <paramref name="fallback"/> value if the setting does not exist.</returns>
+		/// <exception cref="NotSupportedException">Thrown if the settings processor finds that the <paramref name="type"/> and the actual stored settings
+		/// type are incompatible.</exception>
+		object GetObject(object group, object key, Type type, object fallback = null);
 
 		/// <summary>
 		/// List group names. The null unnamed group will be included if any values are stored in the unnamed group.

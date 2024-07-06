@@ -6,7 +6,6 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
-using System.Xml;
 using System.Xml.Linq;
 using Microsoft.Win32;
 
@@ -107,7 +106,7 @@ namespace Orthogonal.NSettings
 			}
 		}
 
-#region Core Overrides
+		#region Core Overrides
 
 		protected override void SaveCore(string group, string key, object value)
 		{
@@ -164,7 +163,12 @@ namespace Orthogonal.NSettings
 				}
 				if (value is DateTime dt)
 				{
-					groupKey.SetValue(key, dt.ToString("o", DateTimeFormatInfo.InvariantInfo), RegistryValueKind.String);
+					groupKey.SetValue(key, EncodeDateTime(dt), RegistryValueKind.String);
+					return;
+				}
+				if (value is DateTimeOffset dto)
+				{
+					groupKey.SetValue(key, EncodeDateTimeOffset(dto), RegistryValueKind.String);
 					return;
 				}
 				if (value is double d)
@@ -184,7 +188,7 @@ namespace Orthogonal.NSettings
 				}
 				if (value.GetType().IsArray)
 				{
-					throw new NotSupportedException("Put arrays of objects other than byte or string");
+					throw new NotSupportedException("Put arrays of objects other than byte, string, int or long");
 				}
 				TypeConverter conv = TypeDescriptor.GetConverter(value);
 				groupKey.SetValue(key, conv.ConvertToInvariantString(value), RegistryValueKind.String);
@@ -295,7 +299,17 @@ namespace Orthogonal.NSettings
 			{
 				if (groupKey == null) { return fallback; }
 				string s = (string)groupKey.GetValue(key, null);
-				return s == null ? fallback : DateTime.ParseExact(s, "o", DateTimeFormatInfo.InvariantInfo);
+				return DecodeDateTime(s) ?? fallback;
+			}
+		}
+
+		protected override DateTimeOffset? GetCoreDateTimeOffset(string group, string key, DateTimeOffset? fallback)
+		{
+			using (var groupKey = MakeKey(group, false))
+			{
+				if (groupKey == null) { return fallback; }
+				string s = (string)groupKey.GetValue(key, null);
+				return DecodeDateTimeOffset(s) ?? fallback;
 			}
 		}
 
@@ -326,6 +340,49 @@ namespace Orthogonal.NSettings
 				string s = (string)groupKey.GetValue(key, null);
 				if (s == null) { return fallback; }
 				return (T)TypeDescriptor.GetConverter(typeof(T)).ConvertFromInvariantString(s);
+			}
+		}
+
+		protected override object GetCoreObject(string group, string key, Type type, object fallback = null)
+		{
+			using (var groupKey = MakeKey(group, false))
+			{
+				if (groupKey == null) { return fallback; }
+				object rawval = groupKey.GetValue(key);
+				if (rawval == null) { return fallback; }
+				RegistryValueKind kind = groupKey.GetValueKind(key);
+				if (kind == RegistryValueKind.String)
+				{
+					string s = (string)rawval;
+					if (type.Equals(typeof(string))) return s;
+					if (type.Equals(typeof(double))) return double.Parse(s, NumberFormatInfo.InvariantInfo);
+					if (type.Equals(typeof(float))) return float.Parse(s, NumberFormatInfo.InvariantInfo);
+					if (type.Equals(typeof(decimal))) return decimal.Parse(s, NumberFormatInfo.InvariantInfo);
+					if (type.Equals(typeof(DateTime))) return DecodeDateTime(s);
+					if (type.Equals(typeof(DateTimeOffset))) return DecodeDateTimeOffset(s);
+					if (type.Equals(typeof(int[]))) return s.Split(',').Select(x => int.Parse(x, NumberFormatInfo.InvariantInfo)).ToArray();
+					if (type.Equals(typeof(long[]))) return s.Split(',').Select(x => long.Parse(x, NumberFormatInfo.InvariantInfo)).ToArray();
+					var conv = TypeDescriptor.GetConverter(type);
+					return conv.ConvertFromInvariantString(s);
+				}
+				if (kind == RegistryValueKind.DWord)
+				{
+					if (type.Equals(typeof(int))) return (int)rawval;
+					if (type.Equals(typeof(bool))) return DecodeBoolFromInt((int)rawval);
+				}
+				if (kind == RegistryValueKind.QWord)
+				{
+					if (type.Equals(typeof(long))) return (long)rawval;
+				}
+				if (kind == RegistryValueKind.MultiString)
+				{
+					if (type.Equals(typeof(string[]))) return (string[])rawval;
+				}
+				if (kind == RegistryValueKind.Binary)
+				{
+					if (type.Equals(typeof(byte[]))) return (byte[])rawval;
+				}
+				throw new NotSupportedException($"Unsupported requested type {type}, registry type {kind}, registry value {rawval.GetType().Name}");
 			}
 		}
 
@@ -450,9 +507,9 @@ namespace Orthogonal.NSettings
 			}
 		}
 
-#endregion
+		#endregion
 
-#region Private Members
+		#region Private Members
 
 		static XElement MakeExport(string key, RegistryValueKind _, object value)
 		{
@@ -479,6 +536,6 @@ namespace Orthogonal.NSettings
 			}
 		}
 
-#endregion
+		#endregion
 	}
 }

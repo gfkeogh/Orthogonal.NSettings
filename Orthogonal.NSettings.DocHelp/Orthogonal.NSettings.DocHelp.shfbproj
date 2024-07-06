@@ -27,9 +27,8 @@
       <Argument Key="maxVersionParts" Value="" xmlns="" />
     </TransformComponentArguments>
     <DocumentationSources>
-      <DocumentationSource sourceFile="..\Orthogonal.NSettings\bin\Debug\net471\Orthogonal.NSettings.xml" />
-      <DocumentationSource sourceFile="..\Orthogonal.NSettings\bin\Release\net471\Orthogonal.NSettings.dll" />
-      <DocumentationSource sourceFile="..\Orthogonal.NSettings\bin\Release\net471\Orthogonal.NSettings.xml" />
+      <DocumentationSource sourceFile="..\Orthogonal.NSettings\bin\Debug\netstandard2.0\Orthogonal.NSettings.dll" />
+      <DocumentationSource sourceFile="..\Orthogonal.NSettings\bin\Debug\netstandard2.0\Orthogonal.NSettings.xml" />
     </DocumentationSources>
     <BuildAssemblerVerbosity>OnlyWarningsAndErrors</BuildAssemblerVerbosity>
     <HelpFileFormat>Website</HelpFileFormat>

@@ -13,6 +13,8 @@ namespace Orthogonal.NSettings
 	/// </summary>
 	public abstract class BaseProcessor : ISettingsProcessor
 	{
+		protected const string DateTimeFormat = "r";
+
 		#region Core Abstract Methods
 
 		// A settings processor must implement all of these abstract
@@ -42,11 +44,15 @@ namespace Orthogonal.NSettings
 
 		abstract protected DateTime? GetCoreDateTime(string group, string key, DateTime? fallback);
 
+		abstract protected DateTimeOffset? GetCoreDateTimeOffset(string group, string key, DateTimeOffset? fallback);
+
 		abstract protected Guid? GetCoreGuid(string group, string key, Guid? fallback);
 
 		abstract protected byte[] GetCoreBuffer(string group, string key, byte[] fallback);
 
 		abstract protected T GetCore<T>(string group, string key, T fallback);
+
+		abstract protected object GetCoreObject(string group, string key, Type type, object fallback);
 
 		abstract protected string[] ListGroupsCore();
 
@@ -155,6 +161,12 @@ namespace Orthogonal.NSettings
 		public DateTime GetDateTime(object group, object key, DateTime fallback) => GetCoreDateTime(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
 
 		/// <exclude/>
+		public DateTimeOffset? GetDateTimeOffset(object group, object key) => GetCoreDateTimeOffset(CanonicalGroupCore(group), InspectKey(key), null);
+
+		/// <exclude/>
+		public DateTimeOffset GetDateTimeOffset(object group, object key, DateTimeOffset fallback) => GetCoreDateTimeOffset(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
+
+		/// <exclude/>
 		public Guid? GetGuid(object group, object key) => GetCoreGuid(CanonicalGroupCore(group), InspectKey(key), null);
 
 		/// <exclude/>
@@ -164,7 +176,10 @@ namespace Orthogonal.NSettings
 		public byte[] GetBuffer(object group, object key, byte[] fallback) => GetCoreBuffer(CanonicalGroupCore(group), InspectKey(key), fallback);
 
 		/// <exclude/>
-		public T Get<T>(object group, object key, T fallback) => (T)GetCore<T>(CanonicalGroupCore(group), InspectKey(key), fallback);
+		public T Get<T>(object group, object key, T fallback) => GetCore<T>(CanonicalGroupCore(group), InspectKey(key), fallback);
+
+		/// <exclude/>
+		public object GetObject(object group, object key, Type type, object fallback = null) => GetCoreObject(CanonicalGroupCore(group), InspectKey(key), type, fallback);
 
 		/// <exclude/>
 		public string[] ListGroups() => ListGroupsCore();
@@ -255,6 +270,52 @@ namespace Orthogonal.NSettings
 		public static bool DecodeBoolFromInt(int i)
 		{
 			return i != 0;
+		}
+
+		/// <summary>
+		/// A helper method that encodes a DateTime in a completely neutral rout-trippable custom format.
+		/// </summary>
+		/// <param name="time">The value to encode.</param>
+		/// <returns>An encoded DateTime in the format <c>{ticks},{kind}</c>.</returns>
+		public static string EncodeDateTime(DateTime? time)
+		{
+			if (time == null) return null;
+			return string.Format(CultureInfo.InvariantCulture, "{0},{1}", time.Value.Ticks, time.Value.Kind);
+		}
+
+		/// <summary>
+		/// A helper method that decodes a DateTime from a string encoded by <see cref="EncodeDateTime"/>.
+		/// </summary>
+		/// <param name="s">The string to decode.</param>
+		/// <returns>A DateTime with the exact time and type preserved from the original.</returns>
+		public static DateTime? DecodeDateTime(string s)
+		{
+			if (s == null) return null;
+			var parts = s.Split(',');
+			return new DateTime(long.Parse(parts[0]), (DateTimeKind)Enum.Parse(typeof(DateTimeKind), parts[1]));
+		}
+
+		/// <summary>
+		/// A helper method that encodes a DateTimeOffset in a completely neutral rout-trippable custom format.
+		/// </summary>
+		/// <param name="time">The value to encode.</param>
+		/// <returns>An encoded DateTimeOffset in the format <c>{ticks},{offset}</c>.</returns>
+		public static string EncodeDateTimeOffset(DateTimeOffset? time)
+		{
+			if (time == null) return null;
+			return string.Format(CultureInfo.InvariantCulture, "{0},{1}", time.Value.Ticks, time.Value.Offset);
+		}
+
+		/// <summary>
+		/// A helper method that decodes a DateTimeOffset from a string encoded by <see cref="EncodeDateTimeOffset"/>.
+		/// </summary>
+		/// <param name="s">The string to decode.</param>
+		/// <returns>A DateTimeOff with the exact time and offset preserved from the original.</returns>
+		public static DateTimeOffset? DecodeDateTimeOffset(string s)
+		{
+			if (s == null) return null;
+			var parts = s.Split(',');
+			return new DateTimeOffset(long.Parse(parts[0]), TimeSpan.Parse(parts[1]));
 		}
 
 		#endregion

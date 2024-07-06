@@ -1,8 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <Version>3.0.3</Version>
-    <InformationalVersion>2022-08-03 11:36 GMT+10</InformationalVersion>
+    <Version>3.0.4</Version>
+    <InformationalVersion>2024-07-06 11:05 GMT+10</InformationalVersion>
     <TargetFrameworks>netstandard2.0;net472</TargetFrameworks>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Authors>Greg Keogh</Authors>
@@ -12,9 +12,9 @@
     <Description>A lightweight easy-to-use library for persisting settings using different backing storage implementations. This library contains implementations that can use an XML file or the Registry as the backing storage.</Description>
     <PackageTags>orthogonal</PackageTags>
     <PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
-    <PackageOutputPath>\\CONDOR\shared\Nuget\orthogonal</PackageOutputPath>
+    <PackageOutputPath>\\$(FILESERVER)\shared\Nuget\orthogonal</PackageOutputPath>
     <PackageIcon>NSettings.png</PackageIcon>
-    <PackageReleaseNotes>Changed the ancient target 45 up to 462 which is more compaible with standard20. No code changes.</PackageReleaseNotes>
+    <PackageReleaseNotes>Types DateTime and DateTimeOffset are exactly roundtripped. Added GetObject when the type is known at runtime.</PackageReleaseNotes>
     <PackageIconUrl>https://orthoprog.blob.core.windows.net/reference/img/Nuget-NSettings48.png</PackageIconUrl>
     <ApplicationIcon>App.ico</ApplicationIcon>
     <PackageProjectUrl>https://dev.azure.com/orthogonal/Orthogonal.NSettings</PackageProjectUrl>
