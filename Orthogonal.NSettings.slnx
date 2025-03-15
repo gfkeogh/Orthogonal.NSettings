@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/Core Projects/">
+    <Project Path="Orthogonal.NSettings.Tests/Orthogonal.NSettings.Tests.csproj">
+      <BuildDependency Project="Orthogonal.NSettings/Orthogonal.NSettings.csproj" />
+    </Project>
+    <Project Path="Orthogonal.NSettings/Orthogonal.NSettings.csproj" />
+  </Folder>
+  <Project Path="Orthogonal.NSettings.DocHelp/Orthogonal.NSettings.DocHelp.shfbproj" Type="7cf6df6d-3b04-46f8-a40b-537d21bca0b4" Id="419be595-31cb-4fb8-b603-0a365df9c146">
+    <BuildDependency Project="Orthogonal.NSettings/Orthogonal.NSettings.csproj" />
+    <Build Project="false" />
+  </Project>
+</Solution>
