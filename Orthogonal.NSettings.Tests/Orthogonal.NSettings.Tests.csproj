@@ -1,8 +1,7 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
     <OutputType>Library</OutputType>
-    <Company>Orthogonal Programming</Company>
     <Version>8.0.0</Version>
     <AssemblyTitle>NSettings Unit Test Library</AssemblyTitle>
     <Description>A library of NUnit tests for the NSettings library.</Description>
