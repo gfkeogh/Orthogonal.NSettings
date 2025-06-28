@@ -1,11 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <Version>3.0.5</Version>
     <TargetFrameworks>netstandard2.0;net472</TargetFrameworks>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <Product>Orthogonal Public Library</Product>
     <Description>A lightweight easy-to-use library for persisting settings using different backing storage implementations. This library contains implementations that can use an XML file or the Registry as the backing storage.</Description>
+    <IsPackable>true</IsPackable>
     <PackageTags>orthogonal</PackageTags>
     <PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
     <PackageOutputPath>\\$(FILESERVER)\shared\Nuget\orthogonal</PackageOutputPath>
@@ -15,10 +14,11 @@
     <ApplicationIcon>App.ico</ApplicationIcon>
     <PackageProjectUrl>https://dev.azure.com/orthogonal/Orthogonal.NSettings</PackageProjectUrl>
     <RepositoryUrl>https://dev.azure.com/orthogonal/Orthogonal.NSettings</RepositoryUrl>
-    <SignAssembly>true</SignAssembly>
-    <AssemblyOriginatorKeyFile>..\Orthogonal.NSettings.snk</AssemblyOriginatorKeyFile>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
+    <LangVersion>8.0</LangVersion>
+    <Nullable>disable</Nullable>
   </PropertyGroup>
+  
   <PropertyGroup>
     <NoWarn>1591</NoWarn>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
