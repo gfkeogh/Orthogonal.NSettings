@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
@@ -486,7 +486,7 @@ namespace Orthogonal.NSettings
 		{
 			using (var key = MakeKey(null, false))
 			{
-				yield return new XElement(ExportElementGroupName, new XAttribute(ExportAttrName, "__null__"),
+				yield return new XElement(ExportElementGroupName, new XAttribute(ExportAttrName, NullFill),
 					from vname in key.GetValueNames()
 					let kind = key.GetValueKind(vname)
 					let val = key.GetValue(vname)

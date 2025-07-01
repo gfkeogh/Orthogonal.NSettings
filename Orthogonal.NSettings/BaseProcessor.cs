@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -14,6 +14,7 @@ namespace Orthogonal.NSettings
 	public abstract class BaseProcessor : ISettingsProcessor
 	{
 		protected const string DateTimeFormat = "r";
+		protected const string NullFill = "__null__";
 
 		#region Core Abstract Methods
 

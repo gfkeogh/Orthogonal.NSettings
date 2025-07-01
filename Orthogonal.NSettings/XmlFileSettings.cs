@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
@@ -28,7 +28,6 @@ namespace Orthogonal.NSettings
 		const string GroupElementName = "group";
 		const string SettingElementName = "setting";
 		const string NameAttrName = "name";
-		const string DefaultGroupName = "__null__";
 
 		/// <summary>
 		/// Constructs a settings processor over a single XML document file.
@@ -171,7 +170,7 @@ namespace Orthogonal.NSettings
 		{
 			var query = from e in groups.Elements()
 						let encodedName = (string)e.Attribute(NameAttrName)
-						let name = encodedName == DefaultGroupName ? null : encodedName
+						let name = encodedName == NullFill ? null : encodedName
 						orderby name?.ToUpperInvariant()
 						select name;
 			return query.ToArray();
@@ -249,7 +248,7 @@ namespace Orthogonal.NSettings
 
 		protected override string CanonicalGroupCore(object plainGroup)
 		{
-			return plainGroup == null ? DefaultGroupName : plainGroup.ToString();
+			return plainGroup == null ? NullFill : plainGroup.ToString();
 		}
 
 		#endregion

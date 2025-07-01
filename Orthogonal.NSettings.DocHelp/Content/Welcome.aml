@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <topic id="24225b29-3945-4997-9182-604caa4682d8" revisionNumber="1">
   <developerConceptualDocument
     xmlns="http://ddue.schemas.microsoft.com/authoring/2003/5"
@@ -14,10 +14,10 @@
         <para>
           <legacyItalic>Author's notes...</legacyItalic>
         </para>
-        <quote>
+        <para>
           Although many frameworks already exist for working with settings, most are complicated or over engineered for
           simple usage scenarios. I reluctantly created NSettings because I needed a library that satisfied these specific needs:
-        </quote>
+        </para>
         <list class="bullet">
           <listItem>
             <para>The public API is simple and obvious.</para>
@@ -26,7 +26,13 @@
             <para>The dependencies and runtime footprint are as small as possible.</para>
           </listItem>
           <listItem>
-            <para>Settings are key/value pairs and the keys may optionally be placed in named groups.</para>
+            <para>
+              Settings are identified by a key pair, also known as a <legacyItalic>compound key</legacyItalic>.
+              The first part of the key is called the application key, the second part is called the item key.
+              In combination they uniquely identify a setting. The application key can be used to partition possibly
+              large numbers of settings into groups for easier management. The application key can be null which means
+              the setting is not associated with any application name or group.
+            </para>
           </listItem>
           <listItem>
             <para>
@@ -39,22 +45,35 @@
           </listItem>
         </list>
         <para>
+          The original settings library with the XML file and Registry implementations was created back in the very early days of
+          .NET, and is now probably redundant due to the decades of evolution of .NET, the app platforms and NuGet packages.
+          However, this project remains published because it's used in some live products.
+        </para>
+        <para>
+          In 2025, a new project and package was added to the library to support storing settings in an Azure Table.
+          Many modern apps require settings and similar values to be persisted in cloud storage, for improved security and
+          reliability, and to allow distributed access. The API surface for the Azure settings library is as similar as possible to
+          the legacy library. However, most methods in the new settings API are asynchronous because they make calls to asynchronous
+          Azure Table APIs.
+        </para>
+        <para>
           More comprehensive documentation and samples code is available on the
           <externalLink>
             <linkText>NSettings Wiki Page</linkText>
             <linkUri>https://dev.azure.com/orthogonal/Orthogonal.NSettings</linkUri>
           </externalLink>.
         </para>
-        <para>The following skeleton code shows how an incrementing number can be persisted in settings.</para>
+        <para>The following skeleton code shows how an incrementing number can be persisted in settings using the legacy API.</para>
         <code language="c#">
-          int lastThing;
+          int runCount;
           :
           var settings = new RegistrySettings();
-          lastThing = settings.GetInt(null, nameof(lastThing), 1);
+          runCount = settings.GetInt(null, nameof(runCount), 0);
+          ++runCount;
           :
-          Trace.WriteLine($"Last Thing was {lastThing} (increment and save now)");
+          Trace.WriteLine($"App run count is {runCount}");
           :
-          settings.Put(null, nameof(lastThing), ++lastThing);
+          settings.Put(null, nameof(runCount), runCount);
         </code>
         <para>
           There are many simple and convenient methods to <legacyItalic>Put</legacyItalic> and <legacyItalic>Get</legacyItalic> commonly used types using the NSettings library. Nullable types and defaults are easy to handle.
@@ -78,7 +97,7 @@
           </listItem>
           <listItem>
             <para>
-              Any type that has a string <codeEntityReference>T:System.ComponentModel.TypeConverter</codeEntityReference>.
+              Any type that has a two-way string <codeEntityReference>T:System.ComponentModel.TypeConverter</codeEntityReference>.
               This includes most of the frequently used FCL classes such as Guid, DateTime, TimeSpan, etc.
               A user written class can be round-tripped if it has an associated string TypeConverter (a sample is provided in the unit test project).
             </para>

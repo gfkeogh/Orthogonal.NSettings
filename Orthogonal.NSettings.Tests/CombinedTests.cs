@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
+#nullable disable
 namespace Orthogonal.NSettings.Tests;
 
 public enum TestEnum

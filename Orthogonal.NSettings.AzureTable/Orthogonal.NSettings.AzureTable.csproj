@@ -1,0 +1,33 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net472</TargetFrameworks>
+    <LangVersion>8.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <Description>A lightweight easy-to-use library for persisting settings using an Azure Storage Table as the backing storage. This library is a modern equivalent of the very old NSettings library that uses an XML file or the Registry as the backing storage. For more information visit the repository Url.</Description>
+    <IsPackable>true</IsPackable>
+    <PackageTags>orthogonal</PackageTags>
+    <PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
+    <PackageOutputPath>\\$(FILESERVER)\shared\Nuget\orthogonal</PackageOutputPath>
+    <PackageReadmeFile>readme.md</PackageReadmeFile>
+    <PackageIcon>Orthogonal.NSettings.AzureTable.png</PackageIcon>
+    <RepositoryUrl>https://dev.azure.com/orthogonal/Orthogonal.NSettings</RepositoryUrl>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Azure.Data.Tables" Version="12.11.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Orthogonal.NSettings.AzureTable.png">
+      <Pack>True</Pack>
+      <PackagePath></PackagePath>
+    </None>
+    <None Include="readme.md">
+      <Pack>True</Pack>
+      <PackagePath></PackagePath>
+    </None>
+  </ItemGroup>
+
+</Project>

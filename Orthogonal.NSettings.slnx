@@ -5,6 +5,10 @@
     </Project>
     <Project Path="Orthogonal.NSettings/Orthogonal.NSettings.csproj" />
   </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+  </Folder>
+  <Project Path="Orthogonal.NSettings.AzureTable/Orthogonal.NSettings.AzureTable.csproj" Id="d76c5474-ed35-4f68-90e5-d13dc777e4b3" />
   <Project Path="Orthogonal.NSettings.DocHelp/Orthogonal.NSettings.DocHelp.shfbproj" Type="7cf6df6d-3b04-46f8-a40b-537d21bca0b4" Id="419be595-31cb-4fb8-b603-0a365df9c146">
     <BuildDependency Project="Orthogonal.NSettings/Orthogonal.NSettings.csproj" />
     <Build Project="false" />

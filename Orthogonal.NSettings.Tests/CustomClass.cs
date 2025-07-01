@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel;
 
 namespace Orthogonal.NSettings.Tests;
@@ -8,14 +8,14 @@ namespace Orthogonal.NSettings.Tests;
 /// </summary>
 public sealed class CustomClassConverter : TypeConverter
 {
-	public override bool CanConvertFrom(ITypeDescriptorContext context, Type sourceType)
+	public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType)
 	{
 		return sourceType.Equals(typeof(string));
 	}
 
-	public override object ConvertFrom(ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value)
+	public override object ConvertFrom(ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object? value)
 	{
-		string[] tokens = ((string)value).Split(",".ToCharArray());
+		string[] tokens = ((string)value!).Split(",".ToCharArray());
 		return new CustomClass()
 		{
 			Id = int.Parse(tokens[0]),
@@ -25,14 +25,14 @@ public sealed class CustomClassConverter : TypeConverter
 		};
 	}
 
-	public override bool CanConvertTo(ITypeDescriptorContext context, Type destinationType)
+	public override bool CanConvertTo(ITypeDescriptorContext? context, Type? destinationType)
 	{
-		return destinationType.Equals(typeof(string));
+		return destinationType?.Equals(typeof(string)) == true;
 	}
 
-	public override object ConvertTo(ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value, Type destinationType)
+	public override object ConvertTo(ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object? value, Type destinationType)
 	{
-		var cc = (CustomClass)value;
+		var cc = (CustomClass)value!;
 		return string.Format("{0},{1},{2},{3}", cc.Id, cc.Uid, cc.Name, cc.Test1);
 	}
 }
@@ -46,7 +46,7 @@ public sealed class CustomClass
 {
 	public int Id { get; set; }
 	public Guid Uid { get; set; }
-	public string Name { get; set; }
+	public string? Name { get; set; }
 	public long? Test1 { get; set; }
 
 	public override string ToString()
