@@ -9,7 +9,7 @@
     <PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
     <PackageOutputPath>\\$(FILESERVER)\shared\Nuget\orthogonal</PackageOutputPath>
     <PackageIcon>NSettings.png</PackageIcon>
-    <PackageReleaseNotes>Fix target platform condition.</PackageReleaseNotes>
+    <PackageReleaseNotes>No code changes, published to make the versions consistent.</PackageReleaseNotes>
     <RepositoryUrl>https://dev.azure.com/orthogonal/Orthogonal.NSettings</RepositoryUrl>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
     <LangVersion>8.0</LangVersion>
