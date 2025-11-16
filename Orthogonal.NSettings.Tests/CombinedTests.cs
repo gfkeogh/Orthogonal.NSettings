@@ -67,11 +67,11 @@ public class CombinedTests
 			Assert.IsFalse(proc.ContainsKey("A", "BB"));
 			Assert.IsFalse(proc.ContainsKey(null, "CCC"));
 
-			var nullex = Assert.ThrowsException<ArgumentNullException>(() => proc.Put(null, null, null));
+			var nullex = Assert.ThrowsExactly<ArgumentNullException>(() => proc.Put(null, null, null));
 			Assert.AreEqual("Value cannot be null. (Parameter 'key')", nullex.Message);
 			Console.WriteLine($"\u2705 {nullex.Message}");
 
-			nullex = Assert.ThrowsException<ArgumentNullException>(() => proc.Put("GroupFoo", null, "Something you'll never see"));
+			nullex = Assert.ThrowsExactly<ArgumentNullException>(() => proc.Put("GroupFoo", null, "Something you'll never see"));
 			Assert.AreEqual("Value cannot be null. (Parameter 'key')", nullex.Message);
 			Console.WriteLine($"\u2705 {nullex.Message}");
 
