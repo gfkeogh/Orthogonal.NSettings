@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Xml.Linq;
 
 namespace Orthogonal.NSettings
@@ -332,6 +332,7 @@ namespace Orthogonal.NSettings
 		/// <include file='DocHelp.xml' path='doc/members[@name="KeyParam"]/*'/>
 		/// <returns>True if the <paramref name="key"/> existed and was deleted, false otherwise.</returns>
 		bool DeleteKey(object group, object key);
+
 		/// <summary>
 		/// Exports all settings to an <see cref="XElement"/> that is shaped to represent the structure
 		/// of the settings backing storage.

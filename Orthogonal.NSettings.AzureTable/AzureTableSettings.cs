@@ -52,7 +52,7 @@ namespace Orthogonal.NSettings.AzureTable
 		/// or JSON using the appropriate .NET utility classes and put the encoded string into the setting.</para>
 		/// <para>Azure Table documentation states that the size limit of a property value is 64K. It's unclear in what format
 		/// the string value is stored, but if it's encoded as 2-byte Unicode then the limit for the serialized string value
-		/// would be about 32K. Since application <i>settings</i> are typically small values, the limit is not epxected to
+		/// would be about 32K. Since application <i>settings</i> are typically small values, the limit is not expected to
 		/// be a problem in practical usage scenarios.</para>
 		/// </param>
 		/// <returns>A Task that can be used to wait for the completion of asynchronous processing. There is no return value.</returns>
@@ -463,7 +463,7 @@ namespace Orthogonal.NSettings.AzureTable
 		#endregion
 
 		/// <summary>
-		/// Exports all settings as an XML fragament.
+		/// Exports all settings as an XML fragment.
 		/// </summary>
 		/// <returns>
 		/// <para>
