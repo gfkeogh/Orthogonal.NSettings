@@ -230,7 +230,7 @@ namespace Orthogonal.NSettings
 			using (var groupKey = MakeKey(group, false))
 			{
 				if (groupKey == null) { return fallback; }
-				string concat = (string)groupKey.GetValue(key, fallback);
+				string concat = (string)groupKey.GetValue(key, null);
 				return concat == null ? fallback : concat.Length == 0 ? new long[0] : concat.Split(",".ToCharArray()).Select(s => long.Parse(s, NumberFormatInfo.InvariantInfo)).ToArray();
 			}
 		}

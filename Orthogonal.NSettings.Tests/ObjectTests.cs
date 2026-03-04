@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -12,8 +12,8 @@ public class ObjectTests
 	{
 		var procs = new ISettingsProcessor[]
 		{
-			new RegistrySettings("Orthogonal Programming", "NSettings Testing", "8.0"),
-			new XmlFileSettings("NSettings Combined Tests.xml")
+			new RegistrySettings(),
+			new XmlFileSettings("NSettings Object Tests.xml")
 		};
 		foreach (var proc in procs)
 		{

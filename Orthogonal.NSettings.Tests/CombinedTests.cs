@@ -37,7 +37,7 @@ public class CombinedTests
 
 	void T300_Miscellaneous()
 	{
-		var proc = new RegistrySettings("Orthogonal Programming", "NSettings Combined Tests", "9.9");
+		var proc = new RegistrySettings();
 		int i = proc.GetInt("JunkGroup", "JunkKey", 200);
 		Console.WriteLine("GetInt {0} OK from registry where group and key don't exist", i);
 	}
@@ -326,7 +326,7 @@ public class CombinedTests
 	{
 		return new ISettingsProcessor[]
 		{
-			new RegistrySettings("Orthogonal Programming", "NSettings Testing", "8.0"),
+			new RegistrySettings(),
 			new XmlFileSettings("NSettings Combined Tests.xml")
 		};
 	}
