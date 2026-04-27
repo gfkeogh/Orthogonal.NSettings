@@ -1,19 +1,19 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>netstandard2.0;net472</TargetFrameworks>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <TargetFrameworks>netstandard2.0;net8.0-windows</TargetFrameworks>
+    <LangVersion>8.0</LangVersion>
+    <Nullable>disable</Nullable>
     <Description>A lightweight easy-to-use library for persisting settings using different backing storage implementations. This library contains implementations that can use an XML file or the Registry as the backing storage.</Description>
     <IsPackable>true</IsPackable>
     <PackageTags>orthogonal</PackageTags>
     <PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
     <PackageOutputPath>\\$(FILESERVER)\shared\Nuget\orthogonal</PackageOutputPath>
     <PackageIcon>NSettings.png</PackageIcon>
-    <PackageReleaseNotes>Fixed a cast crash bug in GetLongs for a missing registry value.</PackageReleaseNotes>
+    <PackageReleaseNotes>Change target frameworks. No code changes.</PackageReleaseNotes>
     <RepositoryUrl>https://dev.azure.com/orthogonal/Orthogonal.NSettings</RepositoryUrl>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
-    <LangVersion>8.0</LangVersion>
-    <Nullable>disable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
   
   <PropertyGroup>
