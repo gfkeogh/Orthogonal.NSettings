@@ -229,7 +229,7 @@ public class CombinedTests
 			Assert.AreEqual(7837703, proc.GetInt(group, key, 7837703));
 			Assert.AreEqual(81256384156364134L, proc.GetLong(group, key, 81256384156364134L));
 			string[] ss = new[] { "One", null, "Three", "The last one" };
-			Assert.AreEqual(ss, proc.GetStrings(group, key, ss));
+			Assert.AreSequenceEqual(ss, proc.GetStrings(group, key, ss));
 			ss = proc.GetStrings(group, "ZXCZXCZXC", null);
 			Assert.IsNull(ss);
 			ss = proc.GetStrings(null, "ASDASDASD", null);
