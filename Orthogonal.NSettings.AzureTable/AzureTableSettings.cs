@@ -77,7 +77,7 @@ namespace Orthogonal.NSettings.AzureTable
 		{
 			if (value == null)
 			{
-				await InnerDeleteSetting(appKey, itemKey);
+				await InnerDeleteSetting(appKey, itemKey).ConfigureAwait(false);
 				return;
 			}
 			string? invariantValue;
@@ -112,8 +112,8 @@ namespace Orthogonal.NSettings.AzureTable
 				invariantValue = conv.ConvertToInvariantString(value);
 			}
 			var setting = new Setting(Encode(appKey), Encode(itemKey), invariantValue, value);
-			var tc = await GetSettingsTableClientAsync();
-			var response = await tc.UpsertEntityAsync(setting, TableUpdateMode.Replace);
+			var tc = await GetSettingsTableClientAsync().ConfigureAwait(false);
+			var response = await tc.UpsertEntityAsync(setting, TableUpdateMode.Replace).ConfigureAwait(false);
 		}
 
 		#region Getters
@@ -126,7 +126,7 @@ namespace Orthogonal.NSettings.AzureTable
 		/// <include file='AzureDocHelp.xml' path='doc/members[@name="Returns1"]/*'/>
 		public async Task<string?> Get(object? appKey, object itemKey, string? fallback = null)
 		{
-			return await InnerGetRaw(appKey, itemKey) ?? fallback;
+			return await InnerGetRaw(appKey, itemKey).ConfigureAwait(false) ?? fallback;
 		}
 
 		/// <summary>
@@ -144,9 +144,9 @@ namespace Orthogonal.NSettings.AzureTable
 		/// <include file='AzureDocHelp.xml' path='doc/members[@name="Returns2"]/*'/>
 		public async Task<int?> GetInt(object? appKey, object itemKey)
 		{
-			string? invariant = await InnerGetRaw(appKey, itemKey);
+			string? invariant = await InnerGetRaw(appKey, itemKey).ConfigureAwait(false);
 			if (invariant == null) return null;
-			return int.TryParse(invariant, NumberStyles.Number, CultureInfo.InvariantCulture, out var num) ? num : (int?)null;
+			return int.TryParse(invariant, NumberStyles.Any, CultureInfo.InvariantCulture, out var num) ? num : (int?)null;
 		}
 
 		/// <summary>
@@ -164,9 +164,9 @@ namespace Orthogonal.NSettings.AzureTable
 		/// <include file='AzureDocHelp.xml' path='doc/members[@name="Returns2"]/*'/>
 		public async Task<long?> GetLong(object? appKey, object itemKey)
 		{
-			string? invariant = await InnerGetRaw(appKey, itemKey);
+			string? invariant = await InnerGetRaw(appKey, itemKey).ConfigureAwait(false);
 			if (invariant == null) return null;
-			return long.TryParse(invariant, NumberStyles.Number, CultureInfo.InvariantCulture, out var num) ? num : (long?)null;
+			return long.TryParse(invariant, NumberStyles.Any, CultureInfo.InvariantCulture, out var num) ? num : (long?)null;
 		}
 
 		/// <summary>
@@ -184,9 +184,9 @@ namespace Orthogonal.NSettings.AzureTable
 		/// <include file='AzureDocHelp.xml' path='doc/members[@name="Returns2"]/*'/>
 		public async Task<double?> GetDouble(object? appKey, object itemKey)
 		{
-			string? invariant = await InnerGetRaw(appKey, itemKey);
+			string? invariant = await InnerGetRaw(appKey, itemKey).ConfigureAwait(false);
 			if (invariant == null) return null;
-			return double.TryParse(invariant, NumberStyles.Number, CultureInfo.InvariantCulture, out var num) ? num : (double?)null;
+			return double.TryParse(invariant, NumberStyles.Any, CultureInfo.InvariantCulture, out var num) ? num : (double?)null;
 		}
 
 		/// <summary>
@@ -204,9 +204,9 @@ namespace Orthogonal.NSettings.AzureTable
 		/// <include file='AzureDocHelp.xml' path='doc/members[@name="Returns2"]/*'/>
 		public async Task<float?> GetFloat(object? appKey, object itemKey)
 		{
-			string? invariant = await InnerGetRaw(appKey, itemKey);
+			string? invariant = await InnerGetRaw(appKey, itemKey).ConfigureAwait(false);
 			if (invariant == null) return null;
-			return float.TryParse(invariant, NumberStyles.Number, CultureInfo.InvariantCulture, out var num) ? num : (float?)null;
+			return float.TryParse(invariant, NumberStyles.Any, CultureInfo.InvariantCulture, out var num) ? num : (float?)null;
 		}
 
 		/// <summary>
@@ -224,7 +224,7 @@ namespace Orthogonal.NSettings.AzureTable
 		/// <include file='AzureDocHelp.xml' path='doc/members[@name="Returns2"]/*'/>
 		public async Task<decimal?> GetDecimal(object? appKey, object itemKey)
 		{
-			string? invariant = await InnerGetRaw(appKey, itemKey);
+			string? invariant = await InnerGetRaw(appKey, itemKey).ConfigureAwait(false);
 			if (invariant == null) return null;
 			return decimal.TryParse(invariant, NumberStyles.Any, CultureInfo.InvariantCulture, out var num) ? num : (decimal?)null;
 		}
@@ -244,7 +244,7 @@ namespace Orthogonal.NSettings.AzureTable
 		/// <include file='AzureDocHelp.xml' path='doc/members[@name="Returns2"]/*'/>
 		public async Task<bool?> GetBool(object? appKey, object itemKey)
 		{
-			string? invariant = await InnerGetRaw(appKey, itemKey);
+			string? invariant = await InnerGetRaw(appKey, itemKey).ConfigureAwait(false);
 			if (invariant == null) return null;
 			return bool.TryParse(invariant, out var b) ? b : (bool?)null;
 		}
@@ -264,7 +264,7 @@ namespace Orthogonal.NSettings.AzureTable
 		/// <include file='AzureDocHelp.xml' path='doc/members[@name="Returns2"]/*'/>
 		public async Task<Guid?> GetGuid(object? appKey, object itemKey)
 		{
-			string? invariant = await InnerGetRaw(appKey, itemKey);
+			string? invariant = await InnerGetRaw(appKey, itemKey).ConfigureAwait(false);
 			if (invariant == null) return null;
 			return Guid.TryParse(invariant, out var guid) ? guid : (Guid?)null;
 		}
@@ -284,7 +284,7 @@ namespace Orthogonal.NSettings.AzureTable
 		/// <include file='AzureDocHelp.xml' path='doc/members[@name="Returns2"]/*'/>
 		public async Task<DateTime?> GetDateTime(object? appKey, object itemKey)
 		{
-			string? invariant = await InnerGetRaw(appKey, itemKey);
+			string? invariant = await InnerGetRaw(appKey, itemKey).ConfigureAwait(false);
 			if (invariant == null) return null;
 			return DateTime.TryParseExact(invariant, DateTimeSerializeFormat, DateTimeFormatInfo.InvariantInfo, DateTimeStyles.RoundtripKind, out var dt) ? dt : (DateTime?)null;
 		}
@@ -304,7 +304,7 @@ namespace Orthogonal.NSettings.AzureTable
 		/// <include file='AzureDocHelp.xml' path='doc/members[@name="Returns2"]/*'/>
 		public async Task<DateTimeOffset?> GetDateTimeOffset(object? appKey, object itemKey)
 		{
-			string? invariant = await InnerGetRaw(appKey, itemKey);
+			string? invariant = await InnerGetRaw(appKey, itemKey).ConfigureAwait(false);
 			if (invariant == null) return null;
 			return DateTimeOffset.TryParseExact(invariant, DateTimeSerializeFormat, DateTimeFormatInfo.InvariantInfo, DateTimeStyles.RoundtripKind, out var dto) ? dto : (DateTimeOffset?)null;
 		}
@@ -324,7 +324,7 @@ namespace Orthogonal.NSettings.AzureTable
 		/// <include file='AzureDocHelp.xml' path='doc/members[@name="Returns2"]/*'/>
 		public async Task<byte[]?> GetBytes(object? appKey, object itemKey)
 		{
-			string? invariant = await InnerGetRaw(appKey, itemKey);
+			string? invariant = await InnerGetRaw(appKey, itemKey).ConfigureAwait(false);
 			if (invariant == null) return null;
 			try
 			{
@@ -349,10 +349,20 @@ namespace Orthogonal.NSettings.AzureTable
 		/// </summary>
 		/// <include file='AzureDocHelp.xml' path='doc/members[@name="KeyPair"]/*'/>
 		/// <include file='AzureDocHelp.xml' path='doc/members[@name="Returns2"]/*'/>
+		/// <remarks>
+		/// A string array is always serialized with a delimiter character as the first character of the serialized string.
+		/// The delimiter is chosen from a set of characters that are not present in any of the string array elements.
+		/// If the serialized string is empty or null, then the setting is considered to be not found and null is returned.
+		/// If the serialized string has only one character (the delimiter), then an empty string array is returned.
+		/// Otherwise, the serialized string is split on the delimiter and each element is checked for the special reserved
+		/// value "__null__" which indicates that the corresponding element in the original string array was null.
+		/// The parsing code in this method should therefore be a correct invoerse of the serialization code in the Put() method.
+		/// </remarks>
 		public async Task<string?[]?> GetStrings(object? appKey, object itemKey)
 		{
-			string? invariant = await InnerGetRaw(appKey, itemKey);
-			if (invariant == null || invariant.Length < 1) return null;
+			string? invariant = await InnerGetRaw(appKey, itemKey).ConfigureAwait(false);
+			if (invariant == null || invariant.Length == 0) return null;
+			if (invariant.Length == 1) return Array.Empty<string>();
 			char delim = invariant[0];
 			string?[] parts = invariant.Substring(1).Split(delim).Select(s => s == NullIndicator ? null : s).ToArray();
 			if (parts.Length == 0) return null;
@@ -424,7 +434,7 @@ namespace Orthogonal.NSettings.AzureTable
 		/// if the setting was deleted. False if the setting doesn't exist.</returns>
 		public async Task<bool> Delete(object? appKey, object itemKey)
 		{
-			return await InnerDeleteSetting(appKey, itemKey);
+			return await InnerDeleteSetting(appKey, itemKey).ConfigureAwait(false);
 		}
 
 		/// <summary>
@@ -435,7 +445,7 @@ namespace Orthogonal.NSettings.AzureTable
 		public async Task<int> DeleteApplication(object? appKey)
 		{
 			int count = 0;
-			TableClient stclient = await GetSettingsTableClientAsync();
+			TableClient stclient = await GetSettingsTableClientAsync().ConfigureAwait(false);
 			string pk = Encode(appKey);
 			var query = stclient.QueryAsync<TableEntity>(x => x.PartitionKey == pk).AsPages();
 			string? contoken = null;
@@ -445,7 +455,7 @@ namespace Orthogonal.NSettings.AzureTable
 				{
 					foreach (TableEntity te in page.Values)
 					{
-						Response? delresp = await stclient.DeleteEntityAsync(te);
+						Response? delresp = await stclient.DeleteEntityAsync(te).ConfigureAwait(false);
 						if (delresp.Status == (int)HttpStatusCode.NoContent)
 						{
 							++count;
@@ -470,7 +480,7 @@ namespace Orthogonal.NSettings.AzureTable
 		{
 			var pkset = new HashSet<string?>();
 			var selectProperties = new List<string> { "PartitionKey" };
-			TableClient stclient = await GetSettingsTableClientAsync();
+			TableClient stclient = await GetSettingsTableClientAsync().ConfigureAwait(false);
 			var query = stclient.QueryAsync<TableEntity>(select: selectProperties).AsPages();
 			string? contoken = null;
 			do
@@ -498,7 +508,7 @@ namespace Orthogonal.NSettings.AzureTable
 		{
 			var list = new List<string>();
 			string pk = Encode(appKey);
-			await foreach (var te in WalkEntities(x => x.PartitionKey == pk))
+			await foreach (var te in WalkEntities(x => x.PartitionKey == pk).ConfigureAwait(false))
 			{
 				string decrk = Decode(te.RowKey)!;
 				if (!list.Contains(decrk))
@@ -518,7 +528,7 @@ namespace Orthogonal.NSettings.AzureTable
 		public async Task<string?[][]> ListAllKeys()
 		{
 			var list = new List<string?[]>();
-			await foreach (var te in WalkEntities(null))
+			await foreach (var te in WalkEntities(null).ConfigureAwait(false))
 			{
 				string? decpk = Decode(te.PartitionKey)!;
 				string decrk = Decode(te.RowKey)!;
@@ -564,12 +574,12 @@ namespace Orthogonal.NSettings.AzureTable
 			elem.Add(elemmeta);
 			var elemsets = new XElement("settings");
 			elem.Add(elemsets);
-			TableClient stclient = await GetSettingsTableClientAsync();
+			TableClient stclient = await GetSettingsTableClientAsync().ConfigureAwait(false);
 			var query = stclient.QueryAsync<Setting>().AsPages();
 			string? contoken = null;
 			do
 			{
-				await foreach (var page in query)
+				await foreach (var page in query.ConfigureAwait(false))
 				{
 					foreach (Setting te in page.Values)
 					{
@@ -591,12 +601,12 @@ namespace Orthogonal.NSettings.AzureTable
 
 		async IAsyncEnumerable<TableEntity> WalkEntities(Expression<Func<TableEntity, bool>>? filter = null)
 		{
-			TableClient stclient = await GetSettingsTableClientAsync();
+			TableClient stclient = await GetSettingsTableClientAsync().ConfigureAwait(false);
 			var query = filter == null ? stclient.QueryAsync<TableEntity>().AsPages() : stclient.QueryAsync(filter).AsPages();
 			string? contoken = null;
 			do
 			{
-				await foreach (var page in query)
+				await foreach (var page in query.ConfigureAwait(false))
 				{
 					foreach (TableEntity te in page.Values)
 					{
@@ -613,7 +623,7 @@ namespace Orthogonal.NSettings.AzureTable
 			{
 				var stclient = new TableServiceClient(storageConnectString);
 				tableClient = stclient.GetTableClient(tableName);
-				await tableClient.CreateIfNotExistsAsync();
+				await tableClient.CreateIfNotExistsAsync().ConfigureAwait(false);
 			}
 			return tableClient;
 		}
@@ -621,23 +631,23 @@ namespace Orthogonal.NSettings.AzureTable
 		async Task<string?> InnerGetRaw(object? appKey, object itemKey)
 		{
 			if (itemKey == null) throw new ArgumentNullException(nameof(itemKey));
-			TableClient stclient = await GetSettingsTableClientAsync();
-			NullableResponse<Setting> result = await stclient.GetEntityIfExistsAsync<Setting>(Encode(appKey), Encode(itemKey));
+			TableClient stclient = await GetSettingsTableClientAsync().ConfigureAwait(false);
+			NullableResponse<Setting> result = await stclient.GetEntityIfExistsAsync<Setting>(Encode(appKey), Encode(itemKey)).ConfigureAwait(false);
 			return result.HasValue ? result.Value!.InvariantValue : null;
 		}
 
 		async Task<bool> InnerDeleteSetting(object? appKey, object itemKey)
 		{
 			if (itemKey == null) throw new ArgumentNullException(nameof(itemKey));
-			TableClient stclient = await GetSettingsTableClientAsync();
-			Response? r = await stclient.DeleteEntityAsync(Encode(appKey), Encode(itemKey));
+			TableClient stclient = await GetSettingsTableClientAsync().ConfigureAwait(false);
+			Response? r = await stclient.DeleteEntityAsync(Encode(appKey), Encode(itemKey)).ConfigureAwait(false);
 			return r.Status == (int)HttpStatusCode.NoContent;
 		}
 
 		static string Encode(object? keypart)
 		{
 			if (keypart == null) return NullIndicator;
-			return Regex.Replace(keypart.ToString()!, "[\x00-\x1f\x7f-\x9f\\\\/#?%+]", m => $"+{(int)m.Value[0]:X2}");
+			return Regex.Replace(Convert.ToString(keypart, CultureInfo.InvariantCulture)!, "[\x00-\x1f\x7f-\x9f\\\\/#?%+]", m => $"+{(int)m.Value[0]:X2}");
 		}
 
 		static string? Decode(string? encodedKey)

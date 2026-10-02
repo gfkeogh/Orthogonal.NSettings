@@ -9,7 +9,7 @@
     <PackageTags>orthogonal</PackageTags>
     <PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
     <PackageIcon>NSettings.png</PackageIcon>
-    <PackageReleaseNotes>Change target frameworks. No code changes.</PackageReleaseNotes>
+    <PackageReleaseNotes>4.1.0 Second round of AI suggested fixes and enhancements.</PackageReleaseNotes>
     <RepositoryUrl>https://dev.azure.com/orthogonal/Orthogonal.NSettings</RepositoryUrl>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

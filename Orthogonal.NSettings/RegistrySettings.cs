@@ -14,11 +14,6 @@ namespace Orthogonal.NSettings
 	/// <summary>
 	/// A settings processor that uses the Registry as the backing storage.
 	/// </summary>
-	/// <remarks>
-	/// A <c>SupportedOSPlatform</c> can't be applied to this class because it must remain lightweight and not depend on any extra packages.
-	/// The <c>Microsoft.Win32.Registry</c> package is only available on Windows, so this class will throw a
-	/// <c>PlatformNotSupportedException</c> if used on non-Windows platforms.
-	/// </remarks>
 	public class RegistrySettings : BaseProcessor
 	{
 		readonly string homePath;
@@ -52,19 +47,26 @@ namespace Orthogonal.NSettings
 		/// where <c>x</c> and <c>y</c> are the major and minor version numbers.
 		/// </summary>
 		/// <param name="company">The company name to be used in the first part of registry path. If null is
-		/// specified then the company name is taken from the attribute of the entry assembly and then
-		/// executing entry assembly.</param>
+		/// specified then the company name is taken an Assembly attribute (see the Remarks).</param>
 		/// <param name="product">The product name to be used in the second part of registry path. If null is
-		/// specified then the product name is taken from the attribute of the entry assembly and then
-		/// the executing entry assembly.</param>
+		/// specified then the product name is taken from an Assembly attribute (see the Remarks).</param>
 		/// <param name="version">The version name to be appended to the second part of registry path. This
 		/// value must be in the format <c>major.minor</c> where the <c>major</c> and <c>minor</c> numeric
 		/// values represent the major and minor product version numbers respectively. If null is
 		/// specified then the version is calculated from from the version of the entry assembly and then
 		/// the executing entry assembly.</param>
 		/// <exception cref="ArgumentException">Thrown if the <paramref name="company"/> or <paramref name="product"/> arguments are
-		/// null and default values cannot be found in the attributes of the calling or entry assembly.
+		/// null and default values cannot be found in Assembly attributes.
 		/// Thrown if the <paramref name="version"/> is not a pair of x.y formatted major and minor version numbers.</exception>
+		/// <remarks>
+		/// If the company, product or version arguments are null then an attempt is made to discover them from
+		/// Assembly attributes. A call to <c>Assembly.GetEntryAssembly()</c> is made first, and if that returns null then a call is
+		/// made to <c>Assembly.GetExecutingAssembly()</c>. Since desktop hosting environments are the most
+		/// common for the library, the entry assembly will probably return useful information. In other environments, such as ASP.NET,
+		/// the entry assembly may be null and the executing assembly will be used instead and may provide unhelpful information
+		/// about the hosting infrastructure rather than the product, and the settings may go into unusually named registry keys.
+		/// In questionable cases, the caller should provide the company, product and version arguments explicitly to avoid any ambiguity.
+		/// </remarks>
 		public RegistrySettings(string company, string product, string version)
 		{
 			var asm = Assembly.GetEntryAssembly() ?? Assembly.GetExecutingAssembly();
@@ -485,7 +487,7 @@ namespace Orthogonal.NSettings
 		{
 			using (var key = MakeKey(null, false))
 			{
-				yield return new XElement(ExportElementGroupName, new XAttribute(ExportAttrName, NullGroupName),
+				yield return new XElement(ExportElementGroupName,
 					from vname in key.GetValueNames()
 					let kind = key.GetValueKind(vname)
 					let val = key.GetValue(vname)
@@ -547,9 +549,16 @@ namespace Orthogonal.NSettings
 			}
 		}
 
+		/// <summary>
+		/// It is a policy of this library that group names cannot contain any characters that are invalid in file names.
+		/// Some settings processors may use the group name as par of a file-system, so the small restriction avoids the
+		/// possible need to escape or encode group names in those processors. A null group is allowed as the unnamed
+		/// group, which may need unavoidable encoding by some processors, perhaps by silently using a reserved name
+		/// like "_unnamed" or similar.
+		/// </summary>
 		void CheckGroupChars(string value)
 		{
-			if (value.IndexOfAny(badGroupChars) >= 0)
+			if (value?.IndexOfAny(badGroupChars) >= 0)
 			{
 				throw new ArgumentException("The group name contains invalid characters: " + value);
 			}

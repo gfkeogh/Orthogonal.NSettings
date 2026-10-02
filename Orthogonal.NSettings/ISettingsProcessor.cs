@@ -267,9 +267,10 @@ namespace Orthogonal.NSettings
 		/// string representation. For more information see <see cref="Put(object, object, object)"/>.
 		/// </para>
 		/// <para>
-		/// If type T corresponds to one of the types that already have a strongly-typed getter, then the get is silently delegated to the strongly-typed getter
-		/// will be used instead of this generic method. For example, if T is <c>int</c>, then <see cref="GetInt(object, object, int)"/> will be called instead of this method.
-		/// Otherwise, the type T is expected to have a <see cref="System.ComponentModel.TypeConverter"/> associated with it that can convert to and from a culture neutral string representation.
+		/// If type T corresponds to one of the types that already have a strongly-typed getter, then the matching strongly-typed getter
+		/// will be called inernally to retreive the value. For example, if T is <c>int</c>, then <see cref="GetInt(object, object, int)"/>
+		/// will be called. Otherwise, the type T is expected to have a <see cref="System.ComponentModel.TypeConverter"/> associated with it
+		/// that can convert to and from a culture neutral string representation.
 		/// </para>
 		/// </typeparam>
 		/// <include file='DocHelp.xml' path='doc/members[@name="GroupParam"]/*'/>

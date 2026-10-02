@@ -8,12 +8,15 @@
     <IsPackable>true</IsPackable>
     <PackageTags>orthogonal</PackageTags>
     <PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
-    <PackageOutputPath>\\$(FILESERVER)\shared\Nuget\orthogonal</PackageOutputPath>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
     <PackageIcon>Orthogonal.NSettings.AzureTable.png</PackageIcon>
-    <PackageReleaseNotes>Change target frameworks. No code changes.</PackageReleaseNotes>
+    <PackageReleaseNotes>4.1.0 Second round of AI suggested fixes and enhancements.</PackageReleaseNotes>
     <RepositoryUrl>https://dev.azure.com/orthogonal/Orthogonal.NSettings</RepositoryUrl>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(FILESERVER)' != ''">
+    <PackageOutputPath>\\$(FILESERVER)\shared\Nuget\orthogonal</PackageOutputPath>
   </PropertyGroup>
 
   <ItemGroup>

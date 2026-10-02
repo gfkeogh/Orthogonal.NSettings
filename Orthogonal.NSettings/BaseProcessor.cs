@@ -13,8 +13,6 @@ namespace Orthogonal.NSettings
 	/// </summary>
 	public abstract class BaseProcessor : ISettingsProcessor
 	{
-		protected const string NullGroupName = "__null__";
-
 		#region Core Abstract Methods
 
 		// A settings processor must implement all of these abstract
@@ -274,6 +272,7 @@ namespace Orthogonal.NSettings
 		{
 			if (value == null) { return null; }
 #if NETSTANDARD2_0
+			if ((value.Length % 2) != 0) throw new FormatException("The binhex string must contain an even number of hex digits.");
 			return Enumerable.Range(0, value.Length / 2).Select(i => Convert.ToByte(value.Substring(i * 2, 2), 16)).ToArray();
 #else
 			return Convert.FromHexString(value);
@@ -325,7 +324,7 @@ namespace Orthogonal.NSettings
 			if (DateTime.TryParse(s, DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None, out var dt)) return dt;
 			// Silently and safely parse the new format.
 			var parts = s.Split(',');
-			if (!long.TryParse(parts.ElementAtOrDefault(0), NumberStyles.None, NumberFormatInfo.InvariantInfo, out var ticks)) return null;
+			if (!long.TryParse(parts.ElementAtOrDefault(0), NumberStyles.Any, NumberFormatInfo.InvariantInfo, out var ticks)) return null;
 			if (!Enum.TryParse<DateTimeKind>(parts.ElementAtOrDefault(1), out var kind)) return null;
 			return new DateTime(ticks, kind);
 		}
@@ -353,7 +352,7 @@ namespace Orthogonal.NSettings
 			if (DateTimeOffset.TryParse(s, DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None, out var dto)) return dto;
 			// Silently and safely parse the new format.
 			var parts = s.Split(',');
-			if (!long.TryParse(parts.ElementAtOrDefault(0), NumberStyles.None, NumberFormatInfo.InvariantInfo, out var ticks)) return null;
+			if (!long.TryParse(parts.ElementAtOrDefault(0), NumberStyles.Any, NumberFormatInfo.InvariantInfo, out var ticks)) return null;
 			if (!TimeSpan.TryParse(parts.ElementAtOrDefault(1), out var offset)) return null;
 			return new DateTimeOffset(ticks, offset);
 		}
@@ -394,36 +393,6 @@ namespace Orthogonal.NSettings
 		public static string[] FromSafeStringArray(string[] value)
 		{
 			return value.Select(s => s == NullElement ? null : s).ToArray();
-		}
-
-		/// <summary>
-		/// A helper method that joins a string array into a single string using a reserved delimiter character and nulls
-		/// replaced by a placeholder string. Reverse processing is done by <see cref="MultiStringSplit(string)"/>.
-		/// <i>Currently only used by the Azure Table processor.</i>
-		/// </summary>
-		/// <param name="values">The string array to join.</param>
-		/// <exception cref="ArgumentException">Thrown if any string array contains the delimited character
-		/// or equals the null placeholder.</exception>
-		/// <returns>A single string that encodes a string array.</returns>
-		public static string MultiStringJoin(string[] values)
-		{
-			if (values == null) return null;
-			if (values.Any(v => v?.Contains(HackJoiner) == true)) throw new ArgumentException($"String array value contains the reserved join character {HackJoiner}");
-			if (values.Any(v => v == NullElement)) throw new ArgumentException($"String array value contains the reserved null placeholder {NullElement}");
-			return string.Join(HackJoiner, values.Select(v => v ?? NullElement));
-		}
-
-		/// <summary>
-		/// A helper method that splits a single string into a string array. Reverse processing is done by <see cref="MultiStringJoin(string[])"/>.
-		/// <i>Currently only used by the Azure Table processor.</i>
-		/// </summary>
-		/// <param name="value">The string containing the encoded string array.</param>
-		/// <returns>A string array decoded from an encoded string.</returns>
-		public static string[] MultiStringSplit(string value)
-		{
-			if (value == null) return null;
-			if (value.Length == 0) return Array.Empty<string>();
-			return value.Split(HackJoiner.ToCharArray()).Select(s => s == NullElement ? null : s).ToArray();
 		}
 
 		#endregion

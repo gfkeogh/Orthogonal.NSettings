@@ -65,15 +65,15 @@
         </para>
         <para>The following skeleton code shows how an incrementing number can be persisted in settings using the legacy API.</para>
         <code language="c#">
-          int runCount;
+          public int RunCount { get; private set; }
           :
           var settings = new RegistrySettings();
-          runCount = settings.GetInt(null, nameof(runCount), 0);
-          ++runCount;
+          RunCount = settings.GetInt(null, nameof(RunCount), 0);
+          ++RunCount;
           :
-          Trace.WriteLine($"App run count is {runCount}");
+          Trace.WriteLine($"App run count is {RunCount}");
           :
-          settings.Put(null, nameof(runCount), runCount);
+          settings.Put(null, nameof(RunCount), RunCount);
         </code>
         <para>
           There are many simple and convenient methods to <legacyItalic>Put</legacyItalic> and <legacyItalic>Get</legacyItalic> commonly used types using the NSettings library. Nullable types and defaults are easy to handle.

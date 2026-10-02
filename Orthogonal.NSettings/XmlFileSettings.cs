@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Xml;
@@ -32,6 +34,13 @@ namespace Orthogonal.NSettings
 		const string GroupElementName = "group";
 		const string SettingElementName = "setting";
 		const string NameAttrName = "name";
+
+		/// <summary>
+		/// In the XML processor a null group name is represented by the string "__null__" in the XML document.
+		/// This is to avoid having an empty string as a group name, which would be invalid XML. Callers can use
+		/// the value as a group name if they want, but the behaviour is exactly the same as specifying null.
+		/// </summary>
+		public const string NullGroupName = "__null__";
 
 		/// <summary>
 		/// Constructs a settings processor over a single XML document file.
@@ -161,7 +170,7 @@ namespace Orthogonal.NSettings
 			string s = GetCoreString(group, key, null);
 			if (type == typeof(byte[]))
 			{
-				return DecodeBufferFromBinhex(s);
+				return DecodeBufferFromBinhex(s) ?? fallback;
 			}
 			if (type == typeof(DateTime) || type == typeof(DateTime?))
 			{
@@ -192,13 +201,13 @@ namespace Orthogonal.NSettings
 
 		protected override bool ContainsGroupCore(string group)
 		{
-			return groups.Elements().Any(e => (string)e.Attribute(NameAttrName) == group);
+			return groups.Elements().Any(e => string.Compare((string)e.Attribute(NameAttrName), group, StringComparison.OrdinalIgnoreCase) == 0);
 		}
 
 		protected override bool ContainsKeyCore(string group, string key)
 		{
 			XElement groupElem = FindGroup(group);
-			return groupElem != null && groupElem.Elements().Any(e => (string)e.Attribute(NameAttrName) == key);
+			return groupElem != null && groupElem.Elements().Any(e => string.Compare((string)e.Attribute(NameAttrName), key, StringComparison.OrdinalIgnoreCase) == 0);
 		}
 
 		protected override void DeleteAllCore()
@@ -256,7 +265,7 @@ namespace Orthogonal.NSettings
 
 		protected override string CanonicalGroupCore(object plainGroup)
 		{
-			return plainGroup == null ? NullGroupName : plainGroup.ToString();
+			return plainGroup == null ? NullGroupName : Convert.ToString(plainGroup, CultureInfo.InvariantCulture);
 		}
 
 		#endregion
@@ -318,12 +327,12 @@ namespace Orthogonal.NSettings
 
 		XElement FindGroup(string group)
 		{
-			return groups.Elements().FirstOrDefault(e => (string)e.Attribute(NameAttrName) == CanonicalGroupCore(group));
+			return groups.Elements().FirstOrDefault(e => string.Compare((string)e.Attribute(NameAttrName), CanonicalGroupCore(group), StringComparison.OrdinalIgnoreCase) == 0);
 		}
 
 		static XElement FindKey(XElement group, string key)
 		{
-			return group.Elements().FirstOrDefault(e => (string)e.Attribute(NameAttrName) == key);
+			return group.Elements().FirstOrDefault(e => string.Compare((string)e.Attribute(NameAttrName), key, StringComparison.OrdinalIgnoreCase) == 0);
 		}
 
 		XElement FindKey(string group, string key)
@@ -341,15 +350,24 @@ namespace Orthogonal.NSettings
 
 		void InnerLoad()
 		{
-			if (File.Exists(backingFilename))
+			var settingsFile = new FileInfo(backingFilename);
+			if (settingsFile.Exists)
 			{
 				try
 				{
-					doc = XDocument.Load(backingFilename);
+					doc = XDocument.Load(settingsFile.FullName);
 					groups = doc.Root.Element(GroupsElementName);
+					if (groups == null) throw new XmlException($"Missing {GroupsElementName} element");
 				}
-				catch (XmlException)
+				catch (Exception ex)
 				{
+					// If the settings file is corrupt, we will rename it to a .corrupt extension and create a new settings file.
+					// Perhaps catching and mostly swallowing a settings file load error is not a good idea. It might be better
+					// to let the exception propagate and let the caller handle it. However, for historical reasons, this is how
+					// it's been done, and actual corruptions have not been seen for at least 15 years.
+					Debug.WriteLine($"Error loading settings from {settingsFile.FullName}: {ex.Message}");
+					string badFile = settingsFile.FullName + ".corrupt";
+					File.Copy(settingsFile.FullName, badFile, true);
 					MakeNewDoc();
 					InnerSave();
 				}
@@ -391,11 +409,28 @@ namespace Orthogonal.NSettings
 				doc.Root.Add(newElem);
 			}
 			#endregion
-			// Claude suggests this approach to avoid file corruption if the process is killed while writing the file.
-			string temp = Path.GetTempFileName();
-			doc.Save(temp);
-			File.Copy(temp, backingFilename, true);
-			File.Delete(temp);
+			// Save through a temporary file and then replace the target file to avoid leaving a corrupt file if the process is interrupted.
+			string target = Path.GetFullPath(backingFilename);
+			string temp = backingFilename + ".tmp";
+			try
+			{
+				doc.Save(temp);
+				if (File.Exists(target))
+				{
+					File.Replace(temp, target, null);
+				}
+				else
+				{
+					File.Move(temp, target);
+				}
+			}
+			finally
+			{
+				if (File.Exists(temp))
+				{
+					File.Delete(temp);
+				}
+			}
 		}
 
 		#endregion

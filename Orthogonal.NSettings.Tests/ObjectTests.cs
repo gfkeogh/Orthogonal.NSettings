@@ -91,6 +91,4 @@ public class ObjectTests
 			Assert.AreEqual(offutc, offutc2);
 		}
 	}
-
-	string Join(params object[] values) => string.Join(",", values.Select(v => v == null ? "_NIL_" : v.ToString()));
 }
