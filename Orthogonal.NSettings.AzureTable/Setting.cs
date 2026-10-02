@@ -9,7 +9,7 @@ namespace Orthogonal.NSettings.AzureTable
 	/// </summary>
 	sealed class Setting : ITableEntity
 	{
-#pragma warning disable CS8618 // This contructor is required for Azure table serialization.
+#pragma warning disable CS8618 // This constructor is required for Azure table serialization.
 		public Setting()
 #pragma warning restore CS8618
 		{

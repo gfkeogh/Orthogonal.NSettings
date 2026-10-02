@@ -24,7 +24,7 @@ namespace Orthogonal.NSettings
 		/// existing setting will replace the setting value.</para>
 		/// <para>Putting a null value may cause the underlying setting row or object to be physically deleted
 		/// in some backing storage implementations. Calling applications need not be aware of this though, as
-		/// retrieving a non-existent value behaves the same as retieving a null value.</para>
+		/// retrieving a non-existent value behaves the same as retrieving a null value.</para>
 		/// </remarks>
 		void Put(object group, object key, object value);
 
@@ -64,11 +64,11 @@ namespace Orthogonal.NSettings
 		/// <include file='DocHelp.xml' path='doc/members[@name="GroupParam"]/*'/>
 		/// <include file='DocHelp.xml' path='doc/members[@name="KeyParam"]/*'/>
 		/// <param name="fallback">A default <c>int</c> array value to be returned if the setting does not exist. The value may be <c>null</c>.</param>
-		/// <returns>A <c>int</c> array setting value or the <paramref name="fallback"/> value if the setting does not exist.</returns>
+		/// <returns>An <c>int</c> array setting value or the <paramref name="fallback"/> value if the setting does not exist.</returns>
 		int[] GetInts(object group, object key, int[] fallback);
 
 		/// <summary>
-		/// Gets an <c>long</c> array (or <paramref name="fallback"/> default value) from the settings, uniquely identified by the <paramref name="group"/>
+		/// Gets a <c>long</c> array (or <paramref name="fallback"/> default value) from the settings, uniquely identified by the <paramref name="group"/>
 		/// and <paramref name="key"/> parameters.
 		/// </summary>
 		/// <include file='DocHelp.xml' path='doc/members[@name="GroupParam"]/*'/>
@@ -262,8 +262,16 @@ namespace Orthogonal.NSettings
 		/// Gets an object of type <typeparamref name="T"/> (or <paramref name="fallback"/> default value) from the settings, uniquely identified by the <paramref name="group"/>
 		/// and <paramref name="key"/> parameters.
 		/// </summary>
-		/// <typeparam name="T">The type to be retrieved from the settings must be convertible to and from a culture neutral
-		/// string representation. For more information see <see cref="Put(object, object, object)"/>.</typeparam>
+		/// <typeparam name="T">
+		/// <para>The type to be retrieved from the settings must be convertible to and from a culture neutral
+		/// string representation. For more information see <see cref="Put(object, object, object)"/>.
+		/// </para>
+		/// <para>
+		/// If type T corresponds to one of the types that already have a strongly-typed getter, then the get is silently delegated to the strongly-typed getter
+		/// will be used instead of this generic method. For example, if T is <c>int</c>, then <see cref="GetInt(object, object, int)"/> will be called instead of this method.
+		/// Otherwise, the type T is expected to have a <see cref="System.ComponentModel.TypeConverter"/> associated with it that can convert to and from a culture neutral string representation.
+		/// </para>
+		/// </typeparam>
 		/// <include file='DocHelp.xml' path='doc/members[@name="GroupParam"]/*'/>
 		/// <include file='DocHelp.xml' path='doc/members[@name="KeyParam"]/*'/>
 		/// <param name="fallback">A default value of type <typeparamref name="T"/> to be returned if the setting does not exist. The value may
@@ -279,7 +287,7 @@ namespace Orthogonal.NSettings
 		/// <include file='DocHelp.xml' path='doc/members[@name="KeyParam"]/*'/>
 		/// <param name="type">The type of setting to be returned.</param>
 		/// <param name="fallback">A default value to be returned if the setting does not exist. The value may be <c>null</c> if <paramref name="type"/> is a reference type.</param>
-		/// <returns>A setting value of type <paramref name="type"/> if the <paramref name="fallback"/> value if the setting does not exist.</returns>
+		/// <returns>A setting value of type <paramref name="type"/> or the <paramref name="fallback"/> value if the setting does not exist.</returns>
 		/// <exception cref="NotSupportedException">Thrown if the settings processor finds that the <paramref name="type"/> and the actual stored settings
 		/// type are incompatible.</exception>
 		object GetObject(object group, object key, Type type, object fallback = null);
@@ -309,7 +317,7 @@ namespace Orthogonal.NSettings
 		/// </summary>
 		/// <include file='DocHelp.xml' path='doc/members[@name="GroupParam"]/*'/>
 		/// <include file='DocHelp.xml' path='doc/members[@name="KeyParam"]/*'/>
-		/// <returns>A <c>bool</c> flag indicating if the <paramref name="group"/> exists in the settings.
+		/// <returns>A <c>bool</c> flag indicating if the <paramref name="group"/> and child <paramref name="key"/> exist in the settings.
 		/// False is returned if the <paramref name="group"/> does not exist.</returns>
 		bool ContainsKey(object group, object key);
 

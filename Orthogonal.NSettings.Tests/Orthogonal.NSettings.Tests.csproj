@@ -6,12 +6,9 @@
     <IsPackable>false</IsPackable>
     <Description>A library of NUnit tests for the NSettings library.</Description>
     <IsTestProject>true</IsTestProject>
-    <TestingPlatformCaptureOutput>false</TestingPlatformCaptureOutput>
     <TestingPlatformShowTestsFailure>true</TestingPlatformShowTestsFailure>
     <UserSecretsId>Orthogonal.NSettings.Tests</UserSecretsId>
     <Nullable>enable</Nullable>
-    <IsTestProject>true</IsTestProject>
-    <TestingPlatformShowTestsFailure>true</TestingPlatformShowTestsFailure>
     <TestingPlatformCaptureOutput>false</TestingPlatformCaptureOutput>
   </PropertyGroup>
 
@@ -25,7 +22,6 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.10.0" />
     <PackageReference Include="MSTest.TestAdapter" Version="4.4.0" />
     <PackageReference Include="MSTest.TestFramework" Version="4.4.0" />
-    <PackageReference Include="System.ComponentModel.Annotations" Version="5.0.0" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,19 +1,12 @@
-using System;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.Extensions.Configuration;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Orthogonal.NSettings.AzureTable;
 
 namespace Orthogonal.NSettings.Tests;
 
 [TestClass]
 public class MissingTests
 {
-	public TestContext TestContext { get; set; }
-
 	[TestMethod]
-	public async Task T100_Missing()
+	public void T100_Missing()
 	{
 		var settings = new RegistrySettings();
 		string[] ss = settings.GetStrings(null, "Nothing", []);

@@ -8,12 +8,15 @@
     <IsPackable>true</IsPackable>
     <PackageTags>orthogonal</PackageTags>
     <PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
-    <PackageOutputPath>\\$(FILESERVER)\shared\Nuget\orthogonal</PackageOutputPath>
     <PackageIcon>NSettings.png</PackageIcon>
     <PackageReleaseNotes>Change target frameworks. No code changes.</PackageReleaseNotes>
     <RepositoryUrl>https://dev.azure.com/orthogonal/Orthogonal.NSettings</RepositoryUrl>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(FILESERVER)' != ''">
+    <PackageOutputPath>\\$(FILESERVER)\shared\Nuget\orthogonal</PackageOutputPath>
   </PropertyGroup>
   
   <PropertyGroup>
@@ -33,12 +36,6 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
-    <PackageReference Include="Microsoft.Win32.Registry">
-      <Version>5.0.0</Version>
-    </PackageReference>
-  </ItemGroup>
-
-  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
     <PackageReference Include="Microsoft.Win32.Registry">
       <Version>5.0.0</Version>
     </PackageReference>

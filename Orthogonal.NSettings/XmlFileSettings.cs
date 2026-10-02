@@ -11,13 +11,17 @@ namespace Orthogonal.NSettings
 	/// <summary>
 	/// A settings processor that uses a single XML document file as the backing storage.
 	/// </summary>
-	/// <remarks><para>The XML settings processor is only suitable for use when there is a moderate
+	/// <remarks>
+	/// <para>The XML settings processor is only suitable for use when there is a moderate
 	/// number of settings which are not frequently modified. The backing file is flushed and
 	/// rewritten each time a setting is modified, so a performance bottleneck may develop
 	/// if large numbers of settings result in a large backing file, or if frequent settings
 	/// modifications cause the file to be frequently rewritten.</para>
 	/// <para>The <see cref="RegistrySettings"/> processor is more suitable when higher capacity
-	/// and performance is required.</para></remarks>
+	/// and performance is required.</para>
+	/// <para>There is no locking around the backing XML file, so it's the caller's responsibility to
+	/// ensure that only one process is writing to it at a time.</para>
+	/// </remarks>
 	public class XmlFileSettings : BaseProcessor
 	{
 		XDocument doc;
@@ -44,6 +48,11 @@ namespace Orthogonal.NSettings
 
 		protected override void SaveCore(string group, string key, object value)
 		{
+			if (value == null)
+			{
+				DeleteKeyCore(group, key);
+				return;
+			}
 			XElement groupElem = FindGroup(group);
 			if (groupElem == null)
 			{
@@ -51,20 +60,13 @@ namespace Orthogonal.NSettings
 				groups.Add(groupElem);
 			}
 			XElement keyElem = FindKey(groupElem, key);
-			if (value == null)
+			if (keyElem == null)
 			{
-				keyElem?.Remove();
+				groupElem.Add(MakeSetting(key, value));
 			}
 			else
 			{
-				if (keyElem == null)
-				{
-					groupElem.Add(MakeSetting(key, value));
-				}
-				else
-				{
-					keyElem.ReplaceWith(MakeSetting(key, value));
-				}
+				keyElem.ReplaceWith(MakeSetting(key, value));
 			}
 			InnerSave();
 		}
@@ -148,7 +150,13 @@ namespace Orthogonal.NSettings
 				if (keyElem == null) { return fallback; }
 				if (type == typeof(int[])) return keyElem.Elements().Select(e => (int)e).ToArray();
 				if (type == typeof(long[])) return keyElem.Elements().Select(e => (long)e).ToArray();
-				if (type == typeof(string[])) return keyElem.Elements().Select(e => (string)e).ToArray();
+				if (type == typeof(string[])) return keyElem.Elements().Select(e =>
+				{
+					int len = (int)e.Attribute("length");
+					if (len == -1) { return null; }
+					if (len == 0) { return string.Empty; }
+					return (string)e;
+				}).ToArray();
 			}
 			string s = GetCoreString(group, key, null);
 			if (type == typeof(byte[]))
@@ -157,11 +165,11 @@ namespace Orthogonal.NSettings
 			}
 			if (type == typeof(DateTime) || type == typeof(DateTime?))
 			{
-				return DecodeDateTime(s);
+				return DecodeDateTime(s) ?? fallback;
 			}
 			if (type == typeof(DateTimeOffset) || type == typeof(DateTimeOffset?))
 			{
-				return DecodeDateTimeOffset(s);
+				return DecodeDateTimeOffset(s) ?? fallback;
 			}
 			return s == null ? fallback : TypeDescriptor.GetConverter(type).ConvertFromInvariantString(s);
 		}
@@ -170,7 +178,7 @@ namespace Orthogonal.NSettings
 		{
 			var query = from e in groups.Elements()
 						let encodedName = (string)e.Attribute(NameAttrName)
-						let name = encodedName == NullFill ? null : encodedName
+						let name = encodedName == NullGroupName ? null : encodedName
 						orderby name?.ToUpperInvariant()
 						select name;
 			return query.ToArray();
@@ -179,7 +187,7 @@ namespace Orthogonal.NSettings
 		protected override string[] ListKeysCore(string group)
 		{
 			XElement groupElem = FindGroup(group);
-			return groupElem == null ? new string[0] : groupElem.Elements().Select(e => (string)e.Attribute(NameAttrName)).OrderBy(e => e.ToUpperInvariant()).ToArray();
+			return groupElem == null ? Array.Empty<string>() : groupElem.Elements().Select(e => (string)e.Attribute(NameAttrName)).OrderBy(e => e.ToUpperInvariant()).ToArray();
 		}
 
 		protected override bool ContainsGroupCore(string group)
@@ -218,7 +226,7 @@ namespace Orthogonal.NSettings
 			XElement keyElem = FindKey(groupElem, key);
 			if (keyElem == null) { return false; }
 			keyElem.Remove();
-			if (groupElem.Elements().Count() == 0)
+			if (!groupElem.Elements().Any())
 			{
 				groupElem.Remove();
 			}
@@ -248,7 +256,7 @@ namespace Orthogonal.NSettings
 
 		protected override string CanonicalGroupCore(object plainGroup)
 		{
-			return plainGroup == null ? NullFill : plainGroup.ToString();
+			return plainGroup == null ? NullGroupName : plainGroup.ToString();
 		}
 
 		#endregion
@@ -383,7 +391,11 @@ namespace Orthogonal.NSettings
 				doc.Root.Add(newElem);
 			}
 			#endregion
-			doc.Save(backingFilename);
+			// Claude suggests this approach to avoid file corruption if the process is killed while writing the file.
+			string temp = Path.GetTempFileName();
+			doc.Save(temp);
+			File.Copy(temp, backingFilename, true);
+			File.Delete(temp);
 		}
 
 		#endregion

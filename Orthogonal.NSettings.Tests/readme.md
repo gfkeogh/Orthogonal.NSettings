@@ -1,8 +1,7 @@
-﻿The **Orthogonal.NSettings** package contains a lightweight library for persisting application settings.
+# Test Notes
 
-The library was created back in the earliest days of [.NET][dotnet] and is now probably redundant due to framework evolution, but it is used in some live applications and therefore remains available.
+Overall, the tests were not created with discipline and grew slowly over time. The following are some of the issues that I have noticed:
 
-Full source code for the library is available in the [Orthogonal.NSettings][devops] Azure DevOps repository.
-
-[dotnet]: https://en.wikipedia.org/wiki/.NET_Framework
-[devops]: https://dev.azure.com/orthogonal/Orthogonal.NSettings
+- This test project targets net10.0 but the library targets netstandard2.0 and net8.0. I don't know how to make the tests cover both library targets.
+- The tests are not safe to run in parallel.
+- Tests of the Azure library and the legacy library need clean environments before the tests are run, and that may not be guaranteed at the moment without manual intervention.

@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Linq;
+using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 #nullable disable
@@ -199,14 +200,8 @@ public class CombinedTests
 		foreach (var proc in processors)
 		{
 			Console.WriteLine("------------- Exports {0} -------------", proc.ToString());
-			try
-			{
-				Console.WriteLine(proc.Export().ToString());
-			}
-			catch (NotImplementedException)
-			{
-				Console.WriteLine("EXPORT Not Implemented");
-			}
+			XElement elem = proc.Export();
+			Console.WriteLine(elem.ToString());
 		}
 	}
 
@@ -282,6 +277,23 @@ public class CombinedTests
 					Console.WriteLine("\u25ba   Key {0} = {1}", name, proc.Get(group, name));
 				}
 			}
+			// Claude suggested the following type tests.
+			proc.Put("T", "i", 42);
+			Assert.AreEqual(42, proc.Get("T", "i", 0));
+			Assert.IsNull(proc.Get<int?>("T", "missing", null));
+			proc.Put("T", "b", true);
+			Assert.IsTrue(proc.Get("T", "b", false));
+			DateTime now = DateTime.UtcNow;
+			proc.Put("T", "dt", now);
+			Assert.AreEqual(now, proc.Get("T", "dt", DateTime.MinValue));
+			var buf = new byte[] { 1, 2, 255 };
+			proc.Put("T", "buf", buf);
+			Assert.AreSequenceEqual(buf, proc.Get<byte[]>("T", "buf", null));
+			ss = new[] { "a", null, "" };
+			proc.Put("T", "ss", ss);
+			Assert.AreSequenceEqual(ss, proc.Get<string[]>("T", "ss", null));
+			proc.Put("T", "e", TestEnum.Oxygen);
+			Assert.AreEqual(TestEnum.Oxygen, proc.Get("T", "e", TestEnum.None));
 		}
 	}
 
@@ -295,7 +307,8 @@ public class CombinedTests
 			Assert.AreEqual(6, proc.ListKeys("G1").Length);
 
 			Assert.IsTrue(proc.DeleteGroup("Other Group"));
-			Assert.AreEqual(4, proc.ListGroups().Length);
+			string[] groups = proc.ListGroups();
+			Assert.AreEqual(5, groups.Length);
 
 			proc.Put("G1", "PI", null);
 			Assert.IsNull(proc.GetDouble("G1", "PI"));
@@ -305,12 +318,21 @@ public class CombinedTests
 			Assert.AreEqual(1, proc.ListKeys("Group3").Length);
 
 			Assert.IsTrue(proc.DeleteKey("Group3", "foo"));
-			Assert.AreEqual(3, proc.ListGroups().Length);
+			groups = proc.ListGroups();
+			Assert.AreEqual(4, groups.Length);
 
 			Assert.IsFalse(proc.DeleteKey(null, "QQQQQQQQQQQ"));
 			Assert.IsTrue(proc.DeleteKey(null, "Version"));
 			Assert.IsTrue(proc.DeleteKey(null, "Root String"));
 			Assert.AreEqual(1, proc.ListKeys(null).Length);
+
+			// Suggested by Claude on 2026-10-02: Deleting a key that doesn't exist should not create the group.
+			Assert.IsFalse(proc.DeleteKey("PhantomGroup", "k"));
+			proc.Put("PhantomGroup", "k", null);
+			Assert.IsFalse(proc.ContainsGroup("PhantomGroup"));
+			proc.Put("PhantomGroup", "k", 1);
+			proc.Put("PhantomGroup", "k", null);
+			Assert.IsFalse(proc.ContainsGroup("PhantomGroup"));
 		}
 	}
 
@@ -324,11 +346,13 @@ public class CombinedTests
 	/// </summary>
 	ISettingsProcessor[] MakeProcessors()
 	{
-		return new ISettingsProcessor[]
-		{
-			new RegistrySettings(),
+		var an = typeof(ISettingsProcessor).Assembly.GetName();
+		string ver = $"{an.Version.Major}.{an.Version.Minor}";
+		return
+		[
+			new RegistrySettings("Orthogonal Programming", "NSettings-Tests", ver),
 			new XmlFileSettings("NSettings Combined Tests.xml")
-		};
+		];
 	}
 
 	string ToBinHex(byte[] buffer)

@@ -14,12 +14,18 @@ namespace Orthogonal.NSettings
 	/// <summary>
 	/// A settings processor that uses the Registry as the backing storage.
 	/// </summary>
+	/// <remarks>
+	/// A <c>SupportedOSPlatform</c> can't be applied to this class because it must remain lightweight and not depend on any extra packages.
+	/// The <c>Microsoft.Win32.Registry</c> package is only available on Windows, so this class will throw a
+	/// <c>PlatformNotSupportedException</c> if used on non-Windows platforms.
+	/// </remarks>
 	public class RegistrySettings : BaseProcessor
 	{
 		readonly string homePath;
 		readonly string company;
 		readonly string product;
 		readonly string version;
+		readonly char[] badGroupChars = Path.GetInvalidFileNameChars();
 
 		/// <summary>
 		/// <para>
@@ -46,30 +52,22 @@ namespace Orthogonal.NSettings
 		/// where <c>x</c> and <c>y</c> are the major and minor version numbers.
 		/// </summary>
 		/// <param name="company">The company name to be used in the first part of registry path. If null is
-		/// specified then the company name is taken from the attribute of the calling assembly and then
-		/// the entry assembly.</param>
+		/// specified then the company name is taken from the attribute of the entry assembly and then
+		/// executing entry assembly.</param>
 		/// <param name="product">The product name to be used in the second part of registry path. If null is
-		/// specified then the product name is taken from the attribute of the calling assembly and then
-		/// the entry assembly.</param>
+		/// specified then the product name is taken from the attribute of the entry assembly and then
+		/// the executing entry assembly.</param>
 		/// <param name="version">The version name to be appended to the second part of registry path. This
 		/// value must be in the format <c>major.minor</c> where the <c>major</c> and <c>minor</c> numeric
 		/// values represent the major and minor product version numbers respectively. If null is
-		/// specified then the version is calculated from from the version of the calling assembly and then
-		/// the entry assembly.</param>
+		/// specified then the version is calculated from from the version of the entry assembly and then
+		/// the executing entry assembly.</param>
 		/// <exception cref="ArgumentException">Thrown if the <paramref name="company"/> or <paramref name="product"/> arguments are
 		/// null and default values cannot be found in the attributes of the calling or entry assembly.
 		/// Thrown if the <paramref name="version"/> is not a pair of x.y formatted major and minor version numbers.</exception>
 		public RegistrySettings(string company, string product, string version)
 		{
-			var asm = Assembly.GetEntryAssembly();
-			if (asm == null)
-			{
-				asm = Assembly.GetExecutingAssembly();
-				if (asm == null)
-				{
-					asm = Assembly.GetCallingAssembly();
-				}
-			}
+			var asm = Assembly.GetEntryAssembly() ?? Assembly.GetExecutingAssembly();
 			if (company == null)
 			{
 				var compattr = asm.GetCustomAttribute<AssemblyCompanyAttribute>() ?? throw new ArgumentException("The company name is not specified and a default cannot be determined from the call or entry assembly attributes");
@@ -87,7 +85,7 @@ namespace Orthogonal.NSettings
 				var asmname = asm.GetName();
 				version = string.Format(CultureInfo.CurrentCulture, "{0}.{1}", asmname.Version.Major, asmname.Version.Minor);
 			}
-			if (!Regex.IsMatch(version, @"^\d{1,4}\.\d{1,5}$"))
+			if (!Regex.IsMatch(version, @"^[0-9]{1,4}\.[0-9]{1,5}$"))
 			{
 				throw new ArgumentException("The version number is incorrectly formatted: " + version);
 			}
@@ -110,13 +108,13 @@ namespace Orthogonal.NSettings
 
 		protected override void SaveCore(string group, string key, object value)
 		{
+			if (value == null)
+			{
+				DeleteKeyCore(group, key);
+				return;
+			}
 			using (var groupKey = MakeKey(group, true))
 			{
-				if (value == null)
-				{
-					groupKey.DeleteValue(key, false);
-					return;
-				}
 				if (value is string s)
 				{
 					groupKey.SetValue(key, s, RegistryValueKind.String);
@@ -173,12 +171,12 @@ namespace Orthogonal.NSettings
 				}
 				if (value is double d)
 				{
-					groupKey.SetValue(key, d.ToString("R", NumberFormatInfo.InvariantInfo), RegistryValueKind.String);
+					groupKey.SetValue(key, d.ToString("G17", NumberFormatInfo.InvariantInfo), RegistryValueKind.String);
 					return;
 				}
 				if (value is float f)
 				{
-					groupKey.SetValue(key, f.ToString("R", NumberFormatInfo.InvariantInfo), RegistryValueKind.String);
+					groupKey.SetValue(key, f.ToString("G9", NumberFormatInfo.InvariantInfo), RegistryValueKind.String);
 					return;
 				}
 				if (value is decimal dec)
@@ -337,8 +335,9 @@ namespace Orthogonal.NSettings
 			using (var groupKey = MakeKey(group, false))
 			{
 				if (groupKey == null) { return fallback; }
-				string s = (string)groupKey.GetValue(key, null);
-				if (s == null) { return fallback; }
+				object raw = groupKey.GetValue(key, null);
+				if (raw == null) { return fallback; }
+				if (!(raw is string s)) throw new NotSupportedException($"Setting '{key}' is stored as registry type {groupKey.GetValueKind(key)} and cannot be converted to {typeof(T).Name} by Get<T>.");
 				return (T)TypeDescriptor.GetConverter(typeof(T)).ConvertFromInvariantString(s);
 			}
 		}
@@ -360,8 +359,8 @@ namespace Orthogonal.NSettings
 					if (type.Equals(typeof(decimal))) return decimal.Parse(s, NumberFormatInfo.InvariantInfo);
 					if (type.Equals(typeof(DateTime)) || type.Equals(typeof(DateTime?))) return DecodeDateTime(s);
 					if (type.Equals(typeof(DateTimeOffset)) || type.Equals(typeof(DateTimeOffset?))) return DecodeDateTimeOffset(s);
-					if (type.Equals(typeof(int[]))) return s.Split(',').Select(x => int.Parse(x, NumberFormatInfo.InvariantInfo)).ToArray();
-					if (type.Equals(typeof(long[]))) return s.Split(',').Select(x => long.Parse(x, NumberFormatInfo.InvariantInfo)).ToArray();
+					if (type.Equals(typeof(int[]))) return string.IsNullOrEmpty(s) ? new int[0] : s.Split(',').Select(x => int.Parse(x, NumberFormatInfo.InvariantInfo)).ToArray();
+					if (type.Equals(typeof(long[]))) return string.IsNullOrEmpty(s) ? new long[0] : s.Split(',').Select(x => long.Parse(x, NumberFormatInfo.InvariantInfo)).ToArray();
 					var conv = TypeDescriptor.GetConverter(type);
 					return conv.ConvertFromInvariantString(s);
 				}
@@ -376,7 +375,7 @@ namespace Orthogonal.NSettings
 				}
 				if (kind == RegistryValueKind.MultiString)
 				{
-					if (type.Equals(typeof(string[]))) return (string[])rawval;
+					if (type.Equals(typeof(string[]))) return FromSafeStringArray((string[])rawval);
 				}
 				if (kind == RegistryValueKind.Binary)
 				{
@@ -405,7 +404,7 @@ namespace Orthogonal.NSettings
 		{
 			using (var groupKey = MakeKey(group, false))
 			{
-				if (groupKey == null) { return new string[0]; }
+				if (groupKey == null) { return Array.Empty<string>(); }
 				return groupKey.GetValueNames().OrderBy(k => k.ToUpperInvariant()).ToArray();
 			}
 		}
@@ -450,22 +449,22 @@ namespace Orthogonal.NSettings
 
 		protected override bool DeleteKeyCore(string group, string key)
 		{
-			using (var groupKey = MakeKey(group, true))
+			bool removeGroup;
+			using (var groupKey = OpenWritableKey(group))
 			{
-				bool found = groupKey.GetValueNames().Contains(key);
-				if (found)
-				{
-					groupKey.DeleteValue(key);
-					if ((group != null) && groupKey.GetValueNames().Length == 0)
-					{
-						using (var parentKey = MakeKey(null, true))
-						{
-							parentKey.DeleteSubKey(group);
-						}
-					}
-				}
-				return found;
+				if (groupKey == null) return false;
+				if (!groupKey.GetValueNames().Contains(key, StringComparer.OrdinalIgnoreCase)) return false;
+				groupKey.DeleteValue(key);
+				removeGroup = group != null && groupKey.ValueCount == 0 && groupKey.SubKeyCount == 0;
 			}
+			if (removeGroup)
+			{
+				using (var homeKey = MakeKey(null, true))
+				{
+					homeKey.DeleteSubKey(group, false);
+				}
+			}
+			return true;
 		}
 
 		protected override IEnumerable<XElement> GetCoreExportArgumentElements()
@@ -486,7 +485,7 @@ namespace Orthogonal.NSettings
 		{
 			using (var key = MakeKey(null, false))
 			{
-				yield return new XElement(ExportElementGroupName, new XAttribute(ExportAttrName, NullFill),
+				yield return new XElement(ExportElementGroupName, new XAttribute(ExportAttrName, NullGroupName),
 					from vname in key.GetValueNames()
 					let kind = key.GetValueKind(vname)
 					let val = key.GetValue(vname)
@@ -520,11 +519,23 @@ namespace Orthogonal.NSettings
 					decoded.Select(s => new XElement("string", new XAttribute("length", s == null ? -1 : s.Length), s))
 				);
 			}
+			if (value is byte[] buff)
+			{
+				return new XElement(ExportElementSettingName, new XAttribute(ExportAttrName, key), new XAttribute("length", buff.Length), Convert.ToBase64String(buff));
+			}
 			return new XElement(ExportElementSettingName, new XAttribute(ExportAttrName, key), value);
+		}
+
+		RegistryKey OpenWritableKey(string group)
+		{
+			CheckGroupChars(group);
+			string groupPath = group == null ? homePath : Path.Combine(homePath, group);
+			return Registry.CurrentUser.OpenSubKey(groupPath, true);
 		}
 
 		RegistryKey MakeKey(string group, bool writable)
 		{
+			CheckGroupChars(group);
 			string groupPath = group == null ? homePath : Path.Combine(homePath, group);
 			if (writable)
 			{
@@ -533,6 +544,14 @@ namespace Orthogonal.NSettings
 			else
 			{
 				return Registry.CurrentUser.OpenSubKey(groupPath, false);
+			}
+		}
+
+		void CheckGroupChars(string value)
+		{
+			if (value.IndexOfAny(badGroupChars) >= 0)
+			{
+				throw new ArgumentException("The group name contains invalid characters: " + value);
 			}
 		}
 

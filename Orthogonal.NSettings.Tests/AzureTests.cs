@@ -269,4 +269,16 @@ public class AzureTests
 		TestContext.WriteLine($"NULL deleted count = {count}");
 		await ListAll();
 	}
+
+	[TestMethod]
+	public async Task T200_Claude_Tests()
+	{
+		string connect = config["Testing:StorageConnect"]!;
+		var az = new AzureTableSettings(connect, "Settings2");
+		Assert.AreEqual(42, await az.GetSetting<int>(AppKey, "NoSuchKey", 42));
+		await az.Put(AppKey, "NotAnInt", "abc");
+		Assert.AreEqual(42, await az.GetSetting<int>(AppKey, "NotAnInt", 42));
+		Assert.AreEqual(0, await az.GetSetting<int>(AppKey, "NotAnInt"));
+		Assert.AreEqual(FooOptions.Implode, await az.GetSetting<FooOptions>(AppKey, "NoSuchKey", FooOptions.Implode));
+	}
 }

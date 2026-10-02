@@ -13,8 +13,7 @@ namespace Orthogonal.NSettings
 	/// </summary>
 	public abstract class BaseProcessor : ISettingsProcessor
 	{
-		protected const string DateTimeFormat = "r";
-		protected const string NullFill = "__null__";
+		protected const string NullGroupName = "__null__";
 
 		#region Core Abstract Methods
 
@@ -53,7 +52,7 @@ namespace Orthogonal.NSettings
 
 		abstract protected T GetCore<T>(string group, string key, T fallback);
 
-		abstract protected object GetCoreObject(string group, string key, Type type, object fallback);
+		abstract protected object GetCoreObject(string group, string key, Type type, object fallback = null);
 
 		abstract protected string[] ListGroupsCore();
 
@@ -77,13 +76,13 @@ namespace Orthogonal.NSettings
 		/// Implementers can override this method to alter the name of the group in case it
 		/// needs to be reduced to some canonical form before it is used in the backing storage.
 		/// </summary>
-		protected virtual string CanonicalGroupCore(object plainGroup) => plainGroup?.ToString();
+		protected virtual string CanonicalGroupCore(object plainGroup) => plainGroup == null ? null : Convert.ToString(plainGroup, CultureInfo.InvariantCulture);
 
 		/// <summary>
 		/// Implementers can override this method to alter the name of the key in case it
 		/// needs to be reduced to some canonical form before it is used in the backing storage.
 		/// </summary>
-		protected virtual string CanonicalKeyCore(object plainKey) => plainKey?.ToString();
+		protected virtual string CanonicalKeyCore(object plainKey) => plainKey == null ? null : Convert.ToString(plainKey, CultureInfo.InvariantCulture);
 
 		/// <summary>
 		/// Implementers can override this method if they can return a collection of XML elements
@@ -177,7 +176,33 @@ namespace Orthogonal.NSettings
 		public byte[] GetBuffer(object group, object key, byte[] fallback) => GetCoreBuffer(CanonicalGroupCore(group), InspectKey(key), fallback);
 
 		/// <exclude/>
-		public T Get<T>(object group, object key, T fallback) => GetCore<T>(CanonicalGroupCore(group), InspectKey(key), fallback);
+		public T Get<T>(object group, object key, T fallback)
+		{
+			string g = CanonicalGroupCore(group);
+			string k = InspectKey(key);
+			Type type = Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T);
+			object fb = fallback;  // null for a null reference or an empty Nullable<T>
+			if (type == typeof(string)) return (T)(object)GetCoreString(g, k, (string)fb);
+			if (type == typeof(bool)) return (T)(object)GetCoreBool(g, k, (bool?)fb);
+			if (type == typeof(int)) return (T)(object)GetCoreInt(g, k, (int?)fb);
+			if (type == typeof(long)) return (T)(object)GetCoreLong(g, k, (long?)fb);
+			if (type == typeof(decimal)) return (T)(object)GetCoreDecimal(g, k, (decimal?)fb);
+			if (type == typeof(double)) return (T)(object)GetCoreDouble(g, k, (double?)fb);
+			if (type == typeof(float)) return (T)(object)GetCoreFloat(g, k, (float?)fb);
+			if (type == typeof(DateTime)) return (T)(object)GetCoreDateTime(g, k, (DateTime?)fb);
+			if (type == typeof(DateTimeOffset)) return (T)(object)GetCoreDateTimeOffset(g, k, (DateTimeOffset?)fb);
+			if (type == typeof(Guid)) return (T)(object)GetCoreGuid(g, k, (Guid?)fb);
+			if (type == typeof(byte[])) return (T)(object)GetCoreBuffer(g, k, (byte[])fb);
+			if (type == typeof(string[])) return (T)(object)GetCoreStrings(g, k, (string[])fb);
+			if (type == typeof(int[])) return (T)(object)GetCoreInts(g, k, (int[])fb);
+			if (type == typeof(long[])) return (T)(object)GetCoreLongs(g, k, (long[])fb);
+			if (type.IsArray)
+			{
+				throw new NotSupportedException($"Get<T> does not support array type {typeof(T).Name}. Supported arrays are byte[], string[], int[] and long[].");
+			}
+			// Everything else must be two-way convertible via a TypeConverter (enums, TimeSpan, custom classes, etc).
+			return GetCore(g, k, fallback);
+		}
 
 		/// <exclude/>
 		public object GetObject(object group, object key, Type type, object fallback = null) => GetCoreObject(CanonicalGroupCore(group), InspectKey(key), type, fallback);
@@ -192,7 +217,7 @@ namespace Orthogonal.NSettings
 		public bool ContainsGroup(object group) => ContainsGroupCore(CanonicalGroupCore(group));
 
 		/// <exclude/>
-		public bool ContainsKey(object group, object key) => ContainsKeyCore(CanonicalGroupCore(group), CanonicalKeyCore(key));
+		public bool ContainsKey(object group, object key) => ContainsKeyCore(CanonicalGroupCore(group), InspectKey(key));
 
 		/// <exclude/>
 		public bool DeleteGroup(object group) => DeleteGroupCore(CanonicalGroupCore(group));
@@ -248,13 +273,17 @@ namespace Orthogonal.NSettings
 		public static byte[] DecodeBufferFromBinhex(string value)
 		{
 			if (value == null) { return null; }
+#if NETSTANDARD2_0
 			return Enumerable.Range(0, value.Length / 2).Select(i => Convert.ToByte(value.Substring(i * 2, 2), 16)).ToArray();
+#else
+			return Convert.FromHexString(value);
+#endif
 		}
 
 		/// <summary>
 		/// A helper method for processors that need to encode bool to int.
 		/// </summary>
-		/// <param name="b">The bool value to encoded as an int.</param>
+		/// <param name="b">The bool value to be encoded as an int.</param>
 		/// <returns>An int 1 or 0 corresponding to a <paramref name="b"/> parameter value of
 		/// <c>true</c> and <c>false</c> respectively.</returns>
 		public static int EncodeBoolToInt(bool b)
@@ -274,7 +303,7 @@ namespace Orthogonal.NSettings
 		}
 
 		/// <summary>
-		/// A helper method that encodes a DateTime in a completely neutral rout-trippable custom format.
+		/// A helper method that encodes a DateTime in a completely neutral round-trippable custom format.
 		/// </summary>
 		/// <param name="time">The value to encode.</param>
 		/// <returns>An encoded DateTime in the format <c>{ticks},{kind}</c>.</returns>
@@ -302,7 +331,7 @@ namespace Orthogonal.NSettings
 		}
 
 		/// <summary>
-		/// A helper method that encodes a DateTimeOffset in a completely neutral rout-trippable custom format.
+		/// A helper method that encodes a DateTimeOffset in a completely neutral round-trippable custom format.
 		/// </summary>
 		/// <param name="time">The value to encode.</param>
 		/// <returns>An encoded DateTimeOffset in the format <c>{ticks},{offset}</c>.</returns>
@@ -329,27 +358,31 @@ namespace Orthogonal.NSettings
 			return new DateTimeOffset(ticks, offset);
 		}
 
-		#endregion
+#endregion
 
 		#region String Hack Members
 
-		const string HackNullToken = "__nil__";
+		/// <summary>
+		/// A placeholder string used to encode nulls in a string array. This is necessary because some backing storage types do not support nulls in string arrays.
+		/// There are guards against using this placeholder string in any string array value.
+		/// </summary>
+		const string NullElement = "__nil__";
 		const string HackJoiner = "|";
 
 		/// <summary>
-		/// A helper method that encodes items of a string array with nulls replaced by a token placeholder string.
+		/// A helper method that encodes items of a string array with nulls replaced by a placeholder string.
 		/// <i>Currently only used by the Registry processor.</i>
 		/// </summary>
 		/// <param name="value">The string array to encode.</param>
-		/// <exception cref="NotSupportedException">Thrown if any string array item equals the null replacement token.</exception>
-		/// <returns>A string string representing an encoded string array.</returns>
+		/// <exception cref="NotSupportedException">Thrown if any string array item equals the null placeholder.</exception>
+		/// <returns>A string representing an encoded string array.</returns>
 		public static string[] ToSafeStringArray(string[] value)
 		{
-			if (value.Any(s => s == HackNullToken))
+			if (value.Any(s => s == NullElement))
 			{
-				throw new NotSupportedException(string.Format(CultureInfo.CurrentCulture, "Put a string array when any item contains the null token '{0}'", HackNullToken));
+				throw new NotSupportedException(string.Format(CultureInfo.CurrentCulture, "Put a string array when any item contains the null placeholder '{0}'", NullElement));
 			}
-			return value.Select(s => s ?? HackNullToken).ToArray();
+			return value.Select(s => s ?? NullElement).ToArray();
 		}
 
 		/// <summary>
@@ -360,24 +393,24 @@ namespace Orthogonal.NSettings
 		/// <returns>A decoded string array.</returns>
 		public static string[] FromSafeStringArray(string[] value)
 		{
-			return value.Select(s => s == HackNullToken ? null : s).ToArray();
+			return value.Select(s => s == NullElement ? null : s).ToArray();
 		}
 
 		/// <summary>
 		/// A helper method that joins a string array into a single string using a reserved delimiter character and nulls
-		/// replaced by a token placeholder string. Reverse processing is done by <see cref="MultiStringSplit(string)"/>.
+		/// replaced by a placeholder string. Reverse processing is done by <see cref="MultiStringSplit(string)"/>.
 		/// <i>Currently only used by the Azure Table processor.</i>
 		/// </summary>
 		/// <param name="values">The string array to join.</param>
 		/// <exception cref="ArgumentException">Thrown if any string array contains the delimited character
-		/// or equals the null replacement token.</exception>
+		/// or equals the null placeholder.</exception>
 		/// <returns>A single string that encodes a string array.</returns>
 		public static string MultiStringJoin(string[] values)
 		{
 			if (values == null) return null;
 			if (values.Any(v => v?.Contains(HackJoiner) == true)) throw new ArgumentException($"String array value contains the reserved join character {HackJoiner}");
-			if (values.Any(v => v == HackNullToken)) throw new ArgumentException($"String array value contains the reserved null token {HackNullToken}");
-			return string.Join(HackJoiner, values.Select(v => v ?? HackNullToken));
+			if (values.Any(v => v == NullElement)) throw new ArgumentException($"String array value contains the reserved null placeholder {NullElement}");
+			return string.Join(HackJoiner, values.Select(v => v ?? NullElement));
 		}
 
 		/// <summary>
@@ -385,11 +418,12 @@ namespace Orthogonal.NSettings
 		/// <i>Currently only used by the Azure Table processor.</i>
 		/// </summary>
 		/// <param name="value">The string containing the encoded string array.</param>
-		/// <returns>A string array decoded from an encoded string string.</returns>
+		/// <returns>A string array decoded from an encoded string.</returns>
 		public static string[] MultiStringSplit(string value)
 		{
 			if (value == null) return null;
-			return value.Split(HackJoiner.ToCharArray()).Select(s => s == HackNullToken ? null : s).ToArray();
+			if (value.Length == 0) return Array.Empty<string>();
+			return value.Split(HackJoiner.ToCharArray()).Select(s => s == NullElement ? null : s).ToArray();
 		}
 
 		#endregion

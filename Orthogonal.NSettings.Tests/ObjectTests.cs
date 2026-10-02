@@ -67,11 +67,11 @@ public class ObjectTests
 			var buff2 = (byte[])proc.GetObject(null, "Buffer", typeof(byte[]));
 			Assert.AreEqual(Convert.ToBase64String(buff), Convert.ToBase64String(buff2));
 			var ints2 = (int[])proc.GetObject(null, "Ints", typeof(int[]));
-			Assert.AreEqual(Join(ints), Join(ints2));
+			Assert.AreSequenceEqual(ints, ints2);
 			var longs2 = (long[])proc.GetObject(null, "Longs", typeof(long[]));
-			Assert.AreEqual(Join(ints), Join(ints2));
+			Assert.AreSequenceEqual(longs, longs2);
 			var strings2 = (string[])proc.GetObject(null, "Strings", typeof(string[]));
-			Assert.AreEqual(Join(strings), Join(strings2));
+			Assert.AreSequenceEqual(strings, strings2);
 			var cc2 = (CustomClass)proc.GetObject(null, "Custom", typeof(CustomClass));
 			Assert.AreEqual(cc.Id, cc2.Id);
 			Assert.AreEqual(cc.Name, cc2.Name);

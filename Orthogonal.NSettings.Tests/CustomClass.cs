@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.Globalization;
 
 namespace Orthogonal.NSettings.Tests;
 
@@ -18,10 +19,10 @@ public sealed class CustomClassConverter : TypeConverter
 		string[] tokens = ((string)value!).Split(",".ToCharArray());
 		return new CustomClass()
 		{
-			Id = int.Parse(tokens[0]),
+			Id = int.Parse(tokens[0], CultureInfo.InvariantCulture),
 			Uid = Guid.Parse(tokens[1]),
 			Name = string.IsNullOrEmpty(tokens[2]) ? null : tokens[2],
-			Test1 = string.IsNullOrEmpty(tokens[3]) ? null : long.Parse(tokens[3]),
+			Test1 = string.IsNullOrEmpty(tokens[3]) ? null : long.Parse(tokens[3], CultureInfo.InvariantCulture),
 		};
 	}
 
@@ -33,7 +34,7 @@ public sealed class CustomClassConverter : TypeConverter
 	public override object ConvertTo(ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object? value, Type destinationType)
 	{
 		var cc = (CustomClass)value!;
-		return string.Format("{0},{1},{2},{3}", cc.Id, cc.Uid, cc.Name, cc.Test1);
+		return string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3}", cc.Id, cc.Uid, cc.Name, cc.Test1);
 	}
 }
 
@@ -51,6 +52,6 @@ public sealed class CustomClass
 
 	public override string ToString()
 	{
-		return string.Format("{0}[{1},{2},{3},{4}]", GetType().Name, Id, Uid, Name, Test1);
+		return string.Format(CultureInfo.InvariantCulture, "{0}[{1},{2},{3},{4}]", GetType().Name, Id, Uid, Name, Test1);
 	}
 }
