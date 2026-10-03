@@ -9,7 +9,7 @@
     <PackageTags>orthogonal</PackageTags>
     <PackageLicenseExpression>CC0-1.0</PackageLicenseExpression>
     <PackageIcon>NSettings.png</PackageIcon>
-    <PackageReleaseNotes>4.1.1 Third round of AI suggested fixes and enhancements.</PackageReleaseNotes>
+    <PackageReleaseNotes>4.1.2 Fourth round of AI suggested fixes and enhancements.</PackageReleaseNotes>
     <RepositoryUrl>https://dev.azure.com/orthogonal/Orthogonal.NSettings</RepositoryUrl>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

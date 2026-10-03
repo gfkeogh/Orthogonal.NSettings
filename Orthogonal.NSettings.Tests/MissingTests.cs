@@ -8,7 +8,7 @@ public class MissingTests : TestBase
 	[TestMethod]
 	public void T100_Missing()
 	{
-		var settings = MakeReg();
+		var settings = MakeReg("Missing");
 		string[] ss = settings.GetStrings(null, "Nothing", []);
 		Assert.IsEmpty(ss);
 		long[] longs = settings.GetLongs(null, "Nothing", []);

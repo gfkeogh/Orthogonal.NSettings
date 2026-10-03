@@ -8,34 +8,10 @@ namespace Orthogonal.NSettings.Tests;
 public class ObjectTests : TestBase
 {
 	[TestMethod]
-	public void Xml_Minimal_Put()
-	{
-		var proc = MakeXml(@"D:\temp\testing.xml");
-		proc.Put(null, "Int", 123);
-		proc.Put(null, "String", "Hello, World!");
-		proc.Put("Sub1", "Int2", int.MaxValue);
-		proc.Put("Sub1", "Bool2", true);
-	}
-
-	[TestMethod]
-	public void Xml_Minimal_Get()
-	{
-		var proc = MakeXml(@"D:\temp\testing.xml");
-		int? i = proc.GetInt(null, "Int");
-		Assert.AreEqual(123, i);
-		string? s = proc.Get(null, "String");
-		Assert.AreEqual("Hello, World!", s);
-		i = proc.GetInt("Sub1", "Int2");
-		Assert.AreEqual(int.MaxValue, i);
-		bool? b = proc.GetBool("Sub1", "Bool2");
-		Assert.AreEqual(true, b);
-	}
-
-	[TestMethod]
 	public void Object_Roundtrip()
 	{
 		var rand = new Random();
-		var procs = MakeProcessors();
+		var procs = MakeProcessors("ObjectTests");
 		foreach (var proc in procs)
 		{
 			Console.WriteLine(proc.GetType().Name);

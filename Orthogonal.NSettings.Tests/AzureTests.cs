@@ -21,7 +21,6 @@ public class AzureTests : TestBase
 	readonly IConfiguration config;
 	readonly Random rand;
 	const string AppKey = "App1";
-
 #pragma warning disable CS8618 // The test context is created by the test framework.
 	public AzureTests()
 #pragma warning restore CS8618
@@ -37,7 +36,7 @@ public class AzureTests : TestBase
 	public async Task T100_Long_Story()
 	{
 		string connect = config["Testing:StorageConnect"]!;
-		var az = new AzureTableSettings(connect, "Settings1");
+		var az = new AzureTableSettings(connect, $"Settings1{Tfm}");
 
 		// ┌──────────────────────────────────────────┐
 		// │  Put all value types.                    │
@@ -274,11 +273,12 @@ public class AzureTests : TestBase
 	public async Task T200_Claude_Tests()
 	{
 		string connect = config["Testing:StorageConnect"]!;
-		var az = new AzureTableSettings(connect, "Settings2");
+		var az = new AzureTableSettings(connect, $"Settings2{Tfm}");
 		Assert.AreEqual(42, await az.GetSetting<int>(AppKey, "NoSuchKey", 42));
 		await az.Put(AppKey, "NotAnInt", "abc");
 		Assert.AreEqual(42, await az.GetSetting<int>(AppKey, "NotAnInt", 42));
 		Assert.AreEqual(0, await az.GetSetting<int>(AppKey, "NotAnInt"));
 		Assert.AreEqual(FooOptions.Implode, await az.GetSetting<FooOptions>(AppKey, "NoSuchKey", FooOptions.Implode));
+		await az.DeleteApplication(AppKey);
 	}
 }

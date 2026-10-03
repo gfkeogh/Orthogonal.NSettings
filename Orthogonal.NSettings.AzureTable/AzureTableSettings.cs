@@ -103,7 +103,7 @@ namespace Orthogonal.NSettings.AzureTable
 				else
 				{
 					// The normal case is delimiter + value [ + delimiter + value ... ] where the delimiter is a character not present in any of the values.
-					// An incoming [""] will be stored as delimiter + "" which is a string of length 2 and roundtrip correctly.
+					// An incoming [""] will be stored as delimiter + "" which is a string of length 1 and roundtrip correctly.
 					invariantValue = delims[0] + string.Join(new string(delims[0], 1), ss.Select(s => s ?? NullIndicator));
 				}
 			}
@@ -359,17 +359,11 @@ namespace Orthogonal.NSettings.AzureTable
 		/// </summary>
 		/// <include file='AzureDocHelp.xml' path='doc/members[@name="KeyPair"]/*'/>
 		/// <include file='AzureDocHelp.xml' path='doc/members[@name="Returns2"]/*'/>
-		/// <remarks>
-		/// A string array is always serialized with a delimiter character as the first character of the serialized string.
-		/// The delimiter is chosen from a set of characters that are not present in any of the string array elements.
-		/// If the serialized string is empty or null, then the setting is considered to be not found and null is returned.
-		/// If the serialized string has only one character (the delimiter), then an empty string array is returned.
-		/// Otherwise, the serialized string is split on the delimiter and each element is checked for the special reserved
-		/// value "__null__" which indicates that the corresponding element in the original string array was null.
-		/// The parsing code in this method should therefore be a correct inverse of the serialization code in the Put() method.
-		/// </remarks>
 		public async Task<string?[]?> GetStrings(object? appKey, object itemKey)
 		{
+			// Some tricks are used to ensure that string arrays are roundtripped correctly.
+			// null is stored as null, [] is stored as "", [""] is stored as delimiter + "" and ["a", "b"] is stored as delimiter + "a" + delimiter + "b".
+			// The inverse encoding is in the Put method.
 			string? invariant = await InnerGetRaw(appKey, itemKey).ConfigureAwait(false);
 			if (invariant == null) return null;
 			if (invariant.Length == 0) return Array.Empty<string?>();
@@ -457,7 +451,6 @@ namespace Orthogonal.NSettings.AzureTable
 			TableClient stclient = await GetSettingsTableClientAsync().ConfigureAwait(false);
 			string pk = Encode(appKey);
 			var query = stclient.QueryAsync<TableEntity>(x => x.PartitionKey == pk).AsPages().ConfigureAwait(false);
-			string? contoken = null;
 			await foreach (var page in query)
 			{
 				foreach (TableEntity te in page.Values)
@@ -468,7 +461,6 @@ namespace Orthogonal.NSettings.AzureTable
 						++count;
 					}
 				}
-				contoken = page.ContinuationToken;
 			}
 			return count;
 		}
@@ -488,14 +480,12 @@ namespace Orthogonal.NSettings.AzureTable
 			var selectProperties = new List<string> { "PartitionKey" };
 			TableClient stclient = await GetSettingsTableClientAsync().ConfigureAwait(false);
 			var query = stclient.QueryAsync<TableEntity>(select: selectProperties).AsPages().ConfigureAwait(false);
-			string? contoken = null;
 			await foreach (var page in query)
 			{
 				foreach (TableEntity te in page.Values)
 				{
 					pkset.Add(Decode(te.PartitionKey));
 				}
-				contoken = page.ContinuationToken;
 			}
 			return pkset.ToArray();
 		}
@@ -579,7 +569,6 @@ namespace Orthogonal.NSettings.AzureTable
 			elem.Add(elemsets);
 			TableClient stclient = await GetSettingsTableClientAsync().ConfigureAwait(false);
 			var query = stclient.QueryAsync<Setting>().AsPages();
-			string? contoken = null;
 			await foreach (var page in query.ConfigureAwait(false))
 			{
 				foreach (Setting te in page.Values)
@@ -592,7 +581,6 @@ namespace Orthogonal.NSettings.AzureTable
 					);
 					elemsets.Add(e);
 				}
-				contoken = page.ContinuationToken;
 			}
 			return elem;
 		}
@@ -603,14 +591,12 @@ namespace Orthogonal.NSettings.AzureTable
 		{
 			TableClient stclient = await GetSettingsTableClientAsync().ConfigureAwait(false);
 			var query = filter == null ? stclient.QueryAsync<TableEntity>().AsPages() : stclient.QueryAsync(filter).AsPages();
-			string? contoken = null;
 			await foreach (var page in query.ConfigureAwait(false))
 			{
 				foreach (TableEntity te in page.Values)
 				{
 					yield return te;
 				}
-				contoken = page.ContinuationToken;
 			}
 		}
 

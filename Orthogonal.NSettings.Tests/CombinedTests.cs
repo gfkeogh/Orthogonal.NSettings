@@ -27,20 +27,18 @@ public class CombinedTests : TestBase
 	[TestMethod]
 	public void Full_Settings_Story()
 	{
-		InnerDeleteAlls(MakeProcessors());
-		InnerPuts(MakeProcessors());
-		InnerExports(MakeProcessors());
-		InnerGetFallbacks(MakeProcessors());
-		InnerGets(MakeProcessors());
-		InnerDeletes(MakeProcessors());
+		InnerDeleteAlls(MakeProcessors("FullStory"));
+		InnerPuts(MakeProcessors("FullStory"));
+		InnerExports(MakeProcessors("FullStory"));
+		InnerGetFallbacks(MakeProcessors("FullStory"));
+		InnerGets(MakeProcessors("FullStory"));
+		InnerDeletes(MakeProcessors("FullStory"));
 		T300_Miscellaneous();
 	}
 
 	void T300_Miscellaneous()
 	{
-		var an = typeof(ISettingsProcessor).Assembly.GetName();
-		string ver = $"{an.Version!.Major}.{an.Version.Minor}";
-		var proc = MakeReg();
+		var proc = MakeReg("FullStory");
 		int i = proc.GetInt("JunkGroup", "JunkKey", 200);
 		Console.WriteLine("GetInt {0} OK from registry where group and key don't exist", i);
 	}

@@ -265,6 +265,10 @@ namespace Orthogonal.NSettings
 			if (group != null)
 			{
 				string g = Convert.ToString(group, CultureInfo.InvariantCulture);
+				if (g.Length == 0)
+				{
+					throw new ArgumentException("The group name cannot be a zero-length string.");
+				}
 				if (g?.IndexOfAny(badGroupChars) >= 0)
 				{
 					throw new ArgumentException("The group name contains invalid characters: " + g);
@@ -275,7 +279,7 @@ namespace Orthogonal.NSettings
 
 		/// <summary>
 		/// A new policy that key names are restricted like group names to only contain characters that are valid in file names.
-		/// See the commens in <see cref="InspectGroup"/> for the rationale.
+		/// See the comments in <see cref="InspectGroup"/> for the rationale.
 		/// </summary>
 		string InspectKey(object key)
 		{
@@ -298,7 +302,7 @@ namespace Orthogonal.NSettings
 		/// A helper method for processors that need to encode buffers to binhex strings
 		/// </summary>
 		/// <param name="buffer">The byte[] to be encoded as a string.</param>
-		/// <returns>A string containing pairs of hex digits (0-9 and a-f). Null is returned
+		/// <returns>A string containing pairs of hex digits (0-9 and A-F). Null is returned
 		/// if the <paramref name="buffer"/> parameter is null.</returns>
 		public static string EncodeBufferToBinhex(byte[] buffer)
 		{

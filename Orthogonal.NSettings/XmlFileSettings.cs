@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Xml;
@@ -264,7 +265,7 @@ namespace Orthogonal.NSettings
 
 		protected override string CanonicalGroupCore(object plainGroup)
 		{
-			return plainGroup == null ? NullGroupName : plainGroup.ToString(); //Convert.ToString(plainGroup, CultureInfo.InvariantCulture);
+			return plainGroup == null ? NullGroupName : Convert.ToString(plainGroup, CultureInfo.InvariantCulture);
 		}
 
 		#endregion

@@ -10,7 +10,7 @@
     <PackageLicenseExpression>CC0-1.0</PackageLicenseExpression>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
     <PackageIcon>Orthogonal.NSettings.AzureTable.png</PackageIcon>
-    <PackageReleaseNotes>4.1.1 Third round of AI suggested fixes and enhancements.</PackageReleaseNotes>
+    <PackageReleaseNotes>4.1.2 Fourth round of AI suggested fixes and enhancements.</PackageReleaseNotes>
     <RepositoryUrl>https://dev.azure.com/orthogonal/Orthogonal.NSettings</RepositoryUrl>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>

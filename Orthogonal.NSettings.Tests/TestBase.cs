@@ -4,6 +4,11 @@ namespace Orthogonal.NSettings.Tests;
 
 public class TestBase
 {
+#if NETCOREAPP
+   	protected const string Tfm = "Core";
+#else
+	protected const string Tfm = "Net";
+#endif
 	readonly Random rand;
 
 	protected TestBase()
@@ -11,33 +16,25 @@ public class TestBase
 		rand = new Random();
 	}
 
-	protected RegistrySettings MakeReg()
+	protected RegistrySettings MakeReg(string suffix)
 	{
 		var an = typeof(ISettingsProcessor).Assembly.GetName();
 		string ver = $"{an.Version!.Major}.{an.Version.Minor}";
-#if NETCOREAPP
-		return new RegistrySettings("Orthogonal Programming", "NSettings-Tests-Core", ver);
-#else
-		return new RegistrySettings("Orthogonal Programming", "NSettings-Tests-Net", ver);
-#endif
+		return new RegistrySettings("Orthogonal Programming", $"NSettings-Tests-{Tfm}-{suffix}", ver);
 	}
 
-#if NETCOREAPP
-	protected XmlFileSettings MakeXml(string? filename = null) => new XmlFileSettings(filename ?? "NSettings-Tests-Core.xml");
-#else
-	protected XmlFileSettings MakeXml(string? filename = null) => new XmlFileSettings(filename ?? "NSettings-Tests-Net.xml");
-#endif
+	protected XmlFileSettings MakeXml(string suffix) => new XmlFileSettings($"NSettings-Tests-{Tfm}-{suffix}.xml");
 
 	/// <summary>
 	/// Adjust the following to provide constructor arguments that suit your testing environment.
 	/// Comment out any processors that you don't want to test.
 	/// </summary>
-	protected ISettingsProcessor[] MakeProcessors()
+	protected ISettingsProcessor[] MakeProcessors(string suffix)
 	{
 		return
 		[
-			MakeReg(),
-			MakeXml()
+			MakeReg(suffix),
+			MakeXml(suffix)
 		];
 	}
 

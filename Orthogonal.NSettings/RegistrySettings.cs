@@ -22,7 +22,6 @@ namespace Orthogonal.NSettings
 		readonly string company;
 		readonly string product;
 		readonly string version;
-		readonly char[] badGroupChars = Path.GetInvalidFileNameChars();
 
 		/// <summary>
 		/// <para>
@@ -50,13 +49,13 @@ namespace Orthogonal.NSettings
 		/// where <c>x</c> and <c>y</c> are the major and minor version numbers.
 		/// </summary>
 		/// <param name="company">The company name to be used in the first part of registry path. If null is
-		/// specified then the company name is taken an Assembly attribute (see the Remarks).</param>
+		/// specified then the company name is taken from an Assembly attribute (see the Remarks).</param>
 		/// <param name="product">The product name to be used in the second part of registry path. If null is
 		/// specified then the product name is taken from an Assembly attribute (see the Remarks).</param>
 		/// <param name="version">The version name to be appended to the second part of registry path. This
 		/// value must be in the format <c>major.minor</c> where the <c>major</c> and <c>minor</c> numeric
 		/// values represent the major and minor product version numbers respectively. If null is
-		/// specified then the version is calculated from from the version of the entry assembly and then
+		/// specified then the version is calculated from the version of the entry assembly and then
 		/// the executing assembly.</param>
 		/// <exception cref="ArgumentException">Thrown if the <paramref name="company"/> or <paramref name="product"/> arguments are
 		/// null and default values cannot be found in Assembly attributes.
@@ -81,7 +80,7 @@ namespace Orthogonal.NSettings
 			this.company = company;
 			if (product == null)
 			{
-				var prodattr = asm.GetCustomAttribute<AssemblyProductAttribute>() ?? throw new ArgumentException("The product name is not specified and a default cannot be determined from the entry or executing attributes");
+				var prodattr = asm.GetCustomAttribute<AssemblyProductAttribute>() ?? throw new ArgumentException("The product name is not specified and a default cannot be determined from the entry or executing assembly attributes");
 				product = prodattr.Product;
 			}
 			this.product = product;
