@@ -269,7 +269,7 @@ namespace Orthogonal.NSettings
 				{
 					throw new ArgumentException("The group name cannot be a zero-length string.");
 				}
-				if (g?.IndexOfAny(badGroupChars) >= 0)
+				if (g.IndexOfAny(badGroupChars) >= 0)
 				{
 					throw new ArgumentException("The group name contains invalid characters: " + g);
 				}
@@ -287,13 +287,14 @@ namespace Orthogonal.NSettings
 			{
 				throw new ArgumentNullException(nameof(key));
 			}
-			else
+			string g = Convert.ToString(key, CultureInfo.InvariantCulture);
+			if (g.Length == 0)
 			{
-				string g = Convert.ToString(key, CultureInfo.InvariantCulture);
-				if (g?.IndexOfAny(badGroupChars) >= 0)
-				{
-					throw new ArgumentException("The key name contains invalid characters: " + g);
-				}
+				throw new ArgumentException("The key name cannot be a zero-length string.");
+			}
+			if (g.IndexOfAny(badGroupChars) >= 0)
+			{
+				throw new ArgumentException("The key name contains invalid characters: " + g);
 			}
 			return CanonicalKeyCore(key);
 		}

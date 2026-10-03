@@ -27,20 +27,25 @@ public class CombinedTests : TestBase
 	[TestMethod]
 	public void Full_Settings_Story()
 	{
-		InnerDeleteAlls(MakeProcessors("FullStory"));
-		InnerPuts(MakeProcessors("FullStory"));
-		InnerExports(MakeProcessors("FullStory"));
-		InnerGetFallbacks(MakeProcessors("FullStory"));
-		InnerGets(MakeProcessors("FullStory"));
-		InnerDeletes(MakeProcessors("FullStory"));
-		T300_Miscellaneous();
+		var procs = MakeProcessors("FullStory");
+		InnerDeleteAlls(procs);
+		InnerPuts(procs);
+		InnerExports(procs);
+		InnerGetFallbacks(procs);
+		InnerGets(procs);
+		InnerDeletes(procs);
+		InnerBadKeys(procs);
 	}
 
-	void T300_Miscellaneous()
+	void InnerBadKeys(ISettingsProcessor[] processors)
 	{
-		var proc = MakeReg("FullStory");
-		int i = proc.GetInt("JunkGroup", "JunkKey", 200);
-		Console.WriteLine("GetInt {0} OK from registry where group and key don't exist", i);
+		foreach (var proc in processors)
+		{
+			Assert.ThrowsExactly<ArgumentException>(() => proc.Put("", "k", 1));
+			Assert.ThrowsExactly<ArgumentException>(() => proc.Put("a:b", "k", 1));
+			Assert.ThrowsExactly<ArgumentException>(() => proc.Put("G", "a/b", 1));
+			Assert.ThrowsExactly<ArgumentNullException>(() => proc.Get("G", null));
+		}
 	}
 
 	#region Inner Test Loops
