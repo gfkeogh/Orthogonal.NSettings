@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Xml;
@@ -265,7 +264,7 @@ namespace Orthogonal.NSettings
 
 		protected override string CanonicalGroupCore(object plainGroup)
 		{
-			return plainGroup == null ? NullGroupName : Convert.ToString(plainGroup, CultureInfo.InvariantCulture);
+			return plainGroup == null ? NullGroupName : plainGroup.ToString(); //Convert.ToString(plainGroup, CultureInfo.InvariantCulture);
 		}
 
 		#endregion
@@ -359,7 +358,7 @@ namespace Orthogonal.NSettings
 					groups = doc.Root.Element(GroupsElementName);
 					if (groups == null) throw new XmlException($"Missing {GroupsElementName} element");
 				}
-				catch (Exception ex)
+				catch (XmlException ex)
 				{
 					// If the settings file is corrupt, we will rename it to a .corrupt extension and create a new settings file.
 					// Perhaps catching and mostly swallowing a settings file load error is not a good idea. It might be better
@@ -411,7 +410,7 @@ namespace Orthogonal.NSettings
 			#endregion
 			// Save through a temporary file and then replace the target file to avoid leaving a corrupt file if the process is interrupted.
 			string target = Path.GetFullPath(backingFilename);
-			string temp = backingFilename + ".tmp";
+			string temp = target + ".tmp";
 			try
 			{
 				doc.Save(temp);

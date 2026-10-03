@@ -268,7 +268,7 @@ namespace Orthogonal.NSettings
 		/// </para>
 		/// <para>
 		/// If type T corresponds to one of the types that already have a strongly-typed getter, then the matching strongly-typed getter
-		/// will be called inernally to retreive the value. For example, if T is <c>int</c>, then <see cref="GetInt(object, object, int)"/>
+		/// will be called internally to retrieve the value. For example, if T is <c>int</c>, then <see cref="GetInt(object, object, int)"/>
 		/// will be called. Otherwise, the type T is expected to have a <see cref="System.ComponentModel.TypeConverter"/> associated with it
 		/// that can convert to and from a culture neutral string representation.
 		/// </para>

@@ -22,7 +22,7 @@ public enum TestEnum
 }
 
 [TestClass]
-public class CombinedTests
+public class CombinedTests : TestBase
 {
 	[TestMethod]
 	public void Full_Settings_Story()
@@ -38,7 +38,9 @@ public class CombinedTests
 
 	void T300_Miscellaneous()
 	{
-		var proc = new RegistrySettings();
+		var an = typeof(ISettingsProcessor).Assembly.GetName();
+		string ver = $"{an.Version!.Major}.{an.Version.Minor}";
+		var proc = MakeReg();
 		int i = proc.GetInt("JunkGroup", "JunkKey", 200);
 		Console.WriteLine("GetInt {0} OK from registry where group and key don't exist", i);
 	}
@@ -69,11 +71,12 @@ public class CombinedTests
 			Assert.IsFalse(proc.ContainsKey(null, "CCC"));
 
 			var nullex = Assert.ThrowsExactly<ArgumentNullException>(() => proc.Put(null, null, null));
-			Assert.AreEqual("Value cannot be null. (Parameter 'key')", nullex.Message);
+			// Different text for old and new frameworks.
+			Assert.IsTrue(nullex.Message == "Value cannot be null. (Parameter 'key')" || nullex.Message == "Value cannot be null.\r\nParameter name: key");
 			Console.WriteLine($"\u2705 {nullex.Message}");
 
 			nullex = Assert.ThrowsExactly<ArgumentNullException>(() => proc.Put("GroupFoo", null, "Something you'll never see"));
-			Assert.AreEqual("Value cannot be null. (Parameter 'key')", nullex.Message);
+			Assert.IsTrue(nullex.Message == "Value cannot be null. (Parameter 'key')" || nullex.Message == "Value cannot be null.\r\nParameter name: key");
 			Console.WriteLine($"\u2705 {nullex.Message}");
 
 			proc.Put("G1", "A String", "Hello World!");
@@ -334,30 +337,6 @@ public class CombinedTests
 			proc.Put("PhantomGroup", "k", null);
 			Assert.IsFalse(proc.ContainsGroup("PhantomGroup"));
 		}
-	}
-
-	#endregion
-
-	#region Private
-
-	/// <summary>
-	/// Adjust the following to provide constructor arguments that suit your testing environment.
-	/// Comment out any processors that you don't want to test.
-	/// </summary>
-	ISettingsProcessor[] MakeProcessors()
-	{
-		var an = typeof(ISettingsProcessor).Assembly.GetName();
-		string ver = $"{an.Version.Major}.{an.Version.Minor}";
-		return
-		[
-			new RegistrySettings("Orthogonal Programming", "NSettings-Tests", ver),
-			new XmlFileSettings("NSettings Combined Tests.xml")
-		];
-	}
-
-	string ToBinHex(byte[] buffer)
-	{
-		return string.Format("<{0}>{1}", buffer.Length, BitConverter.ToString(buffer).Replace("-", ""));
 	}
 
 	#endregion

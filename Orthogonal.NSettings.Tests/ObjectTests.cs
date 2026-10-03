@@ -5,47 +5,68 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Orthogonal.NSettings.Tests;
 
 [TestClass]
-public class ObjectTests
+public class ObjectTests : TestBase
 {
+	[TestMethod]
+	public void Xml_Minimal_Put()
+	{
+		var proc = MakeXml(@"D:\temp\testing.xml");
+		proc.Put(null, "Int", 123);
+		proc.Put(null, "String", "Hello, World!");
+		proc.Put("Sub1", "Int2", int.MaxValue);
+		proc.Put("Sub1", "Bool2", true);
+	}
+
+	[TestMethod]
+	public void Xml_Minimal_Get()
+	{
+		var proc = MakeXml(@"D:\temp\testing.xml");
+		int? i = proc.GetInt(null, "Int");
+		Assert.AreEqual(123, i);
+		string? s = proc.Get(null, "String");
+		Assert.AreEqual("Hello, World!", s);
+		i = proc.GetInt("Sub1", "Int2");
+		Assert.AreEqual(int.MaxValue, i);
+		bool? b = proc.GetBool("Sub1", "Bool2");
+		Assert.AreEqual(true, b);
+	}
+
 	[TestMethod]
 	public void Object_Roundtrip()
 	{
-		var procs = new ISettingsProcessor[]
-		{
-			new RegistrySettings(),
-			new XmlFileSettings("NSettings Object Tests.xml")
-		};
+		var rand = new Random();
+		var procs = MakeProcessors();
 		foreach (var proc in procs)
 		{
 			Console.WriteLine(proc.GetType().Name);
 			proc.DeleteAll();
 			Assert.AreEqual(0, proc.ListGroups().Length);
-			int i = Random.Shared.Next();
+			int i = rand.Next();
 			proc.Put(null, "Int", i);
-			long l = Random.Shared.NextInt64();
+			long l = RandInt64();
 			proc.Put(null, "Long", l);
 			var g = Guid.NewGuid();
 			proc.Put(null, "Guid", g);
-			var b = Random.Shared.NextDouble() > 0.5;
+			var b = rand.NextDouble() > 0.5;
 			proc.Put(null, "Boole", b);
-			var d = Random.Shared.NextDouble();
+			var d = rand.NextDouble();
 			proc.Put(null, "Double", d);
-			var f = Random.Shared.NextSingle();
+			var f = (float)rand.NextDouble();
 			proc.Put(null, "Float", f);
-			var dec = (Decimal)(Random.Shared.Next(10000, 1000000) / 100.0);
+			var dec = (decimal)(rand.Next(10000, 1000000) / 100.0);
 			proc.Put(null, "Dec", dec);
-			var s = $"The next int is {Random.Shared.Next()}";
+			var s = $"The next int is {rand.Next()}";
 			proc.Put(null, "String", s);
 			var buff = new byte[32];
-			Random.Shared.NextBytes(buff);
+			rand.NextBytes(buff);
 			proc.Put(null, "Buffer", buff);
-			var ints = Enumerable.Range(0, Random.Shared.Next(1, 10)).Select(n => Random.Shared.Next()).ToArray();
+			var ints = Enumerable.Range(0, rand.Next(1, 10)).Select(n => rand.Next()).ToArray();
 			proc.Put(null, "Ints", ints);
-			var longs = Enumerable.Range(0, Random.Shared.Next(2, 5)).Select(n => Random.Shared.NextInt64()).ToArray();
+			var longs = Enumerable.Range(0, rand.Next(2, 5)).Select(n => RandInt64()).ToArray();
 			proc.Put(null, "Longs", longs);
-			var strings = Enumerable.Range(0, Random.Shared.Next(2, 8)).Select(n => $"Line {n + 1}").ToArray();
+			var strings = Enumerable.Range(0, rand.Next(2, 8)).Select(n => $"Line {n + 1}").ToArray();
 			proc.Put(null, "Strings", strings);
-			var cc = new CustomClass() { Id = Random.Shared.Next(), Name = $"Name {Random.Shared.Next()}", Uid = Guid.NewGuid(), Test1 = Random.Shared.NextInt64() };
+			var cc = new CustomClass() { Id = rand.Next(), Name = $"Name {rand.Next()}", Uid = Guid.NewGuid(), Test1 = RandInt64() };
 			proc.Put(null, "Custom", cc);
 			var now = DateTime.Now;
 			proc.Put(null, "DateTimeNow", now);

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Xml.Linq;
 
@@ -13,6 +14,8 @@ namespace Orthogonal.NSettings
 	/// </summary>
 	public abstract class BaseProcessor : ISettingsProcessor
 	{
+		readonly char[] badGroupChars = Path.GetInvalidFileNameChars();
+
 		#region Core Abstract Methods
 
 		// A settings processor must implement all of these abstract
@@ -99,84 +102,84 @@ namespace Orthogonal.NSettings
 		#region ISettingsProcessor Implementation (Get/Set)
 
 		/// <exclude/>
-		public void Put(object group, object key, object value) => SaveCore(CanonicalGroupCore(group), InspectKey(key), value);
+		public void Put(object group, object key, object value) => SaveCore(InspectGroup(group), InspectKey(key), value);
 
 		/// <exclude/>
-		public string Get(object group, object key) => GetCoreString(CanonicalGroupCore(group), InspectKey(key), null);
+		public string Get(object group, object key) => GetCoreString(InspectGroup(group), InspectKey(key), null);
 
 		/// <exclude/>
-		public string Get(object group, object key, string fallback) => GetCoreString(CanonicalGroupCore(group), InspectKey(key), fallback);
+		public string Get(object group, object key, string fallback) => GetCoreString(InspectGroup(group), InspectKey(key), fallback);
 
 		/// <exclude/>
-		public string[] GetStrings(object group, object key, string[] fallback) => GetCoreStrings(CanonicalGroupCore(group), InspectKey(key), fallback);
+		public string[] GetStrings(object group, object key, string[] fallback) => GetCoreStrings(InspectGroup(group), InspectKey(key), fallback);
 
 		/// <exclude/>
-		public int[] GetInts(object group, object key, int[] fallback) => GetCoreInts(CanonicalGroupCore(group), InspectKey(key), fallback);
+		public int[] GetInts(object group, object key, int[] fallback) => GetCoreInts(InspectGroup(group), InspectKey(key), fallback);
 
 		/// <exclude/>
-		public long[] GetLongs(object group, object key, long[] fallback) => GetCoreLongs(CanonicalGroupCore(group), InspectKey(key), fallback);
+		public long[] GetLongs(object group, object key, long[] fallback) => GetCoreLongs(InspectGroup(group), InspectKey(key), fallback);
 
 		/// <exclude/>
-		public bool? GetBool(object group, object key) => GetCoreBool(CanonicalGroupCore(group), InspectKey(key), null);
+		public bool? GetBool(object group, object key) => GetCoreBool(InspectGroup(group), InspectKey(key), null);
 
 		/// <exclude/>
-		public bool GetBool(object group, object key, bool fallback) => GetCoreBool(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
+		public bool GetBool(object group, object key, bool fallback) => GetCoreBool(InspectGroup(group), InspectKey(key), fallback).Value;
 
 		/// <exclude/>
-		public int? GetInt(object group, object key) => GetCoreInt(CanonicalGroupCore(group), InspectKey(key), null);
+		public int? GetInt(object group, object key) => GetCoreInt(InspectGroup(group), InspectKey(key), null);
 
 		/// <exclude/>
-		public int GetInt(object group, object key, int fallback) => GetCoreInt(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
+		public int GetInt(object group, object key, int fallback) => GetCoreInt(InspectGroup(group), InspectKey(key), fallback).Value;
 
 		/// <exclude/>
-		public long? GetLong(object group, object key) => GetCoreLong(CanonicalGroupCore(group), InspectKey(key), null);
+		public long? GetLong(object group, object key) => GetCoreLong(InspectGroup(group), InspectKey(key), null);
 
 		/// <exclude/>
-		public long GetLong(object group, object key, long fallback) => GetCoreLong(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
+		public long GetLong(object group, object key, long fallback) => GetCoreLong(InspectGroup(group), InspectKey(key), fallback).Value;
 
 		/// <exclude/>
-		public decimal? GetDecimal(object group, object key) => GetCoreDecimal(CanonicalGroupCore(group), InspectKey(key), null);
+		public decimal? GetDecimal(object group, object key) => GetCoreDecimal(InspectGroup(group), InspectKey(key), null);
 
 		/// <exclude/>
-		public decimal GetDecimal(object group, object key, decimal fallback) => GetCoreDecimal(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
+		public decimal GetDecimal(object group, object key, decimal fallback) => GetCoreDecimal(InspectGroup(group), InspectKey(key), fallback).Value;
 
 		/// <exclude/>
-		public double? GetDouble(object group, object key) => GetCoreDouble(CanonicalGroupCore(group), InspectKey(key), null);
+		public double? GetDouble(object group, object key) => GetCoreDouble(InspectGroup(group), InspectKey(key), null);
 
 		/// <exclude/>
-		public double GetDouble(object group, object key, double fallback) => GetCoreDouble(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
+		public double GetDouble(object group, object key, double fallback) => GetCoreDouble(InspectGroup(group), InspectKey(key), fallback).Value;
 
 		/// <exclude/>
-		public float? GetFloat(object group, object key) => GetCoreFloat(CanonicalGroupCore(group), InspectKey(key), null);
+		public float? GetFloat(object group, object key) => GetCoreFloat(InspectGroup(group), InspectKey(key), null);
 
 		/// <exclude/>
-		public float GetFloat(object group, object key, float fallback) => GetCoreFloat(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
+		public float GetFloat(object group, object key, float fallback) => GetCoreFloat(InspectGroup(group), InspectKey(key), fallback).Value;
 
 		/// <exclude/>
-		public DateTime? GetDateTime(object group, object key) => GetCoreDateTime(CanonicalGroupCore(group), InspectKey(key), null);
+		public DateTime? GetDateTime(object group, object key) => GetCoreDateTime(InspectGroup(group), InspectKey(key), null);
 
 		/// <exclude/>
-		public DateTime GetDateTime(object group, object key, DateTime fallback) => GetCoreDateTime(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
+		public DateTime GetDateTime(object group, object key, DateTime fallback) => GetCoreDateTime(InspectGroup(group), InspectKey(key), fallback).Value;
 
 		/// <exclude/>
-		public DateTimeOffset? GetDateTimeOffset(object group, object key) => GetCoreDateTimeOffset(CanonicalGroupCore(group), InspectKey(key), null);
+		public DateTimeOffset? GetDateTimeOffset(object group, object key) => GetCoreDateTimeOffset(InspectGroup(group), InspectKey(key), null);
 
 		/// <exclude/>
-		public DateTimeOffset GetDateTimeOffset(object group, object key, DateTimeOffset fallback) => GetCoreDateTimeOffset(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
+		public DateTimeOffset GetDateTimeOffset(object group, object key, DateTimeOffset fallback) => GetCoreDateTimeOffset(InspectGroup(group), InspectKey(key), fallback).Value;
 
 		/// <exclude/>
-		public Guid? GetGuid(object group, object key) => GetCoreGuid(CanonicalGroupCore(group), InspectKey(key), null);
+		public Guid? GetGuid(object group, object key) => GetCoreGuid(InspectGroup(group), InspectKey(key), null);
 
 		/// <exclude/>
-		public Guid GetGuid(object group, object key, Guid fallback) => GetCoreGuid(CanonicalGroupCore(group), InspectKey(key), fallback).Value;
+		public Guid GetGuid(object group, object key, Guid fallback) => GetCoreGuid(InspectGroup(group), InspectKey(key), fallback).Value;
 
 		/// <exclude/>
-		public byte[] GetBuffer(object group, object key, byte[] fallback) => GetCoreBuffer(CanonicalGroupCore(group), InspectKey(key), fallback);
+		public byte[] GetBuffer(object group, object key, byte[] fallback) => GetCoreBuffer(InspectGroup(group), InspectKey(key), fallback);
 
 		/// <exclude/>
 		public T Get<T>(object group, object key, T fallback)
 		{
-			string g = CanonicalGroupCore(group);
+			string g = InspectGroup(group);
 			string k = InspectKey(key);
 			Type type = Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T);
 			object fb = fallback;  // null for a null reference or an empty Nullable<T>
@@ -203,25 +206,25 @@ namespace Orthogonal.NSettings
 		}
 
 		/// <exclude/>
-		public object GetObject(object group, object key, Type type, object fallback = null) => GetCoreObject(CanonicalGroupCore(group), InspectKey(key), type, fallback);
+		public object GetObject(object group, object key, Type type, object fallback = null) => GetCoreObject(InspectGroup(group), InspectKey(key), type, fallback);
 
 		/// <exclude/>
 		public string[] ListGroups() => ListGroupsCore();
 
 		/// <exclude/>
-		public string[] ListKeys(object group) => ListKeysCore(CanonicalGroupCore(group));
+		public string[] ListKeys(object group) => ListKeysCore(InspectGroup(group));
 
 		/// <exclude/>
-		public bool ContainsGroup(object group) => ContainsGroupCore(CanonicalGroupCore(group));
+		public bool ContainsGroup(object group) => ContainsGroupCore(InspectGroup(group));
 
 		/// <exclude/>
-		public bool ContainsKey(object group, object key) => ContainsKeyCore(CanonicalGroupCore(group), InspectKey(key));
+		public bool ContainsKey(object group, object key) => ContainsKeyCore(InspectGroup(group), InspectKey(key));
 
 		/// <exclude/>
-		public bool DeleteGroup(object group) => DeleteGroupCore(CanonicalGroupCore(group));
+		public bool DeleteGroup(object group) => DeleteGroupCore(InspectGroup(group));
 
 		/// <exclude/>
-		public bool DeleteKey(object group, object key) => DeleteKeyCore(CanonicalGroupCore(group), InspectKey(key));
+		public bool DeleteKey(object group, object key) => DeleteKeyCore(InspectGroup(group), InspectKey(key));
 
 		/// <exclude/>
 		public void DeleteAll() => DeleteAllCore();
@@ -251,6 +254,47 @@ namespace Orthogonal.NSettings
 		#region Helper Methods
 
 		/// <summary>
+		/// It is a policy of this library that group names cannot contain any characters that are invalid in file names.
+		/// Some settings processors may use the group name as part of a file-system, so the small restriction avoids the
+		/// possible need to escape or encode group names in those processors. A null group is allowed as the unnamed
+		/// group, which may need unavoidable encoding by some processors, perhaps by silently using a reserved name
+		/// like "_unnamed" or similar.
+		/// </summary>
+		string InspectGroup(object group)
+		{
+			if (group != null)
+			{
+				string g = Convert.ToString(group, CultureInfo.InvariantCulture);
+				if (g?.IndexOfAny(badGroupChars) >= 0)
+				{
+					throw new ArgumentException("The group name contains invalid characters: " + g);
+				}
+			}
+			return CanonicalGroupCore(group);
+		}
+
+		/// <summary>
+		/// A new policy that key names are restricted like group names to only contain characters that are valid in file names.
+		/// See the commens in <see cref="InspectGroup"/> for the rationale.
+		/// </summary>
+		string InspectKey(object key)
+		{
+			if (key == null)
+			{
+				throw new ArgumentNullException(nameof(key));
+			}
+			else
+			{
+				string g = Convert.ToString(key, CultureInfo.InvariantCulture);
+				if (g?.IndexOfAny(badGroupChars) >= 0)
+				{
+					throw new ArgumentException("The key name contains invalid characters: " + g);
+				}
+			}
+			return CanonicalKeyCore(key);
+		}
+
+		/// <summary>
 		/// A helper method for processors that need to encode buffers to binhex strings
 		/// </summary>
 		/// <param name="buffer">The byte[] to be encoded as a string.</param>
@@ -259,7 +303,11 @@ namespace Orthogonal.NSettings
 		public static string EncodeBufferToBinhex(byte[] buffer)
 		{
 			if (buffer == null) { return null; }
+#if NETSTANDARD2_0
 			return BitConverter.ToString(buffer).Replace("-", "");
+#else
+			return Convert.ToHexString(buffer);
+#endif
 		}
 
 		/// <summary>
@@ -324,7 +372,7 @@ namespace Orthogonal.NSettings
 			if (DateTime.TryParse(s, DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None, out var dt)) return dt;
 			// Silently and safely parse the new format.
 			var parts = s.Split(',');
-			if (!long.TryParse(parts.ElementAtOrDefault(0), NumberStyles.Any, NumberFormatInfo.InvariantInfo, out var ticks)) return null;
+			if (!long.TryParse(parts.ElementAtOrDefault(0), NumberStyles.Integer, NumberFormatInfo.InvariantInfo, out var ticks)) return null;
 			if (!Enum.TryParse<DateTimeKind>(parts.ElementAtOrDefault(1), out var kind)) return null;
 			return new DateTime(ticks, kind);
 		}
@@ -344,7 +392,7 @@ namespace Orthogonal.NSettings
 		/// A helper method that decodes a DateTimeOffset from a string encoded by <see cref="EncodeDateTimeOffset"/>.
 		/// </summary>
 		/// <param name="s">The string to decode.</param>
-		/// <returns>A DateTimeOff with the exact time and offset preserved from the original.</returns>
+		/// <returns>A DateTimeOffset with the exact time and offset preserved from the original.</returns>
 		public static DateTimeOffset? DecodeDateTimeOffset(string s)
 		{
 			if (s == null) return null;
@@ -352,12 +400,12 @@ namespace Orthogonal.NSettings
 			if (DateTimeOffset.TryParse(s, DateTimeFormatInfo.InvariantInfo, DateTimeStyles.None, out var dto)) return dto;
 			// Silently and safely parse the new format.
 			var parts = s.Split(',');
-			if (!long.TryParse(parts.ElementAtOrDefault(0), NumberStyles.Any, NumberFormatInfo.InvariantInfo, out var ticks)) return null;
+			if (!long.TryParse(parts.ElementAtOrDefault(0), NumberStyles.Integer, NumberFormatInfo.InvariantInfo, out var ticks)) return null;
 			if (!TimeSpan.TryParse(parts.ElementAtOrDefault(1), out var offset)) return null;
 			return new DateTimeOffset(ticks, offset);
 		}
 
-#endregion
+		#endregion
 
 		#region String Hack Members
 
@@ -396,14 +444,5 @@ namespace Orthogonal.NSettings
 		}
 
 		#endregion
-
-		string InspectKey(object key)
-		{
-			if (key == null)
-			{
-				throw new ArgumentNullException(nameof(key));
-			}
-			return CanonicalKeyCore(key);
-		}
 	}
 }

@@ -15,7 +15,7 @@ public enum FooOptions
 }
 
 [TestClass]
-public class AzureTests
+public class AzureTests : TestBase
 {
 	public TestContext TestContext { get; set; }
 	readonly IConfiguration config;
@@ -37,7 +37,7 @@ public class AzureTests
 	public async Task T100_Long_Story()
 	{
 		string connect = config["Testing:StorageConnect"]!;
-		var az = new AzureTableSettings(connect, "Settings2");
+		var az = new AzureTableSettings(connect, "Settings1");
 
 		// ┌──────────────────────────────────────────┐
 		// │  Put all value types.                    │

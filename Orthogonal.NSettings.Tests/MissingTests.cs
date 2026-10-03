@@ -3,12 +3,12 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Orthogonal.NSettings.Tests;
 
 [TestClass]
-public class MissingTests
+public class MissingTests : TestBase
 {
 	[TestMethod]
 	public void T100_Missing()
 	{
-		var settings = new RegistrySettings();
+		var settings = MakeReg();
 		string[] ss = settings.GetStrings(null, "Nothing", []);
 		Assert.IsEmpty(ss);
 		long[] longs = settings.GetLongs(null, "Nothing", []);

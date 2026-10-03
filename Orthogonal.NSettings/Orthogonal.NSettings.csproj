@@ -1,15 +1,15 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>netstandard2.0;net8.0-windows</TargetFrameworks>
+    <TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
     <LangVersion>8.0</LangVersion>
     <Nullable>disable</Nullable>
     <Description>A lightweight easy-to-use library for persisting settings using different backing storage implementations. This library contains implementations that can use an XML file or the Registry as the backing storage.</Description>
     <IsPackable>true</IsPackable>
     <PackageTags>orthogonal</PackageTags>
-    <PackageLicenseExpression>AFL-3.0</PackageLicenseExpression>
+    <PackageLicenseExpression>CC0-1.0</PackageLicenseExpression>
     <PackageIcon>NSettings.png</PackageIcon>
-    <PackageReleaseNotes>4.1.0 Second round of AI suggested fixes and enhancements.</PackageReleaseNotes>
+    <PackageReleaseNotes>4.1.1 Third round of AI suggested fixes and enhancements.</PackageReleaseNotes>
     <RepositoryUrl>https://dev.azure.com/orthogonal/Orthogonal.NSettings</RepositoryUrl>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
